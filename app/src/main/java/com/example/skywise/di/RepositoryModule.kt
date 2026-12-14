@@ -10,10 +10,10 @@ import com.example.skywise.data.repository.AirQualityRepositoryImpl
 import com.example.skywise.data.repository.CityRepositoryImpl
 import com.example.skywise.data.repository.TripRepositoryImpl
 import com.example.skywise.data.repository.WeatherRepositoryImpl
-import com.example.skywise.domain.repository.AirQualityRepository
-import com.example.skywise.domain.repository.CityRepository
-import com.example.skywise.domain.repository.TripRepository
-import com.example.skywise.domain.repository.WeatherRepository
+import com.example.domain.repository.AirQualityRepository
+import com.example.domain.repository.CityRepository
+import com.example.domain.repository.TripRepository
+import com.example.domain.repository.WeatherRepository
 import org.koin.dsl.module
 
 val repositoryModule = module {

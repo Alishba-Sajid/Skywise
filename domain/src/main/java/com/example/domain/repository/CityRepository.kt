@@ -1,6 +1,6 @@
-package com.example.skywise.domain.repository
+package com.example.domain.repository
 
-import com.example.skywise.domain.model.City
+import com.example.domain.model.City
 import kotlinx.coroutines.flow.Flow
 
 interface CityRepository {

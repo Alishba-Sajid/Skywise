@@ -2,8 +2,8 @@ package com.example.skywise.data.repository
 
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.remote.api.AirQualityApiService
-import com.example.skywise.domain.model.AirQualityInfo
-import com.example.skywise.domain.repository.AirQualityRepository
+import com.example.domain.model.AirQualityInfo
+import com.example.domain.repository.AirQualityRepository
 
 class AirQualityRepositoryImpl(
     private val airQualityApiService: AirQualityApiService

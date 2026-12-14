@@ -1,4 +1,4 @@
-package com.example.skywise.domain.model
+package com.example.domain.model
 
 enum class TemperatureUnit {
     CELSIUS,

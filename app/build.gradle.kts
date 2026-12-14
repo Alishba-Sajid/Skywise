@@ -75,4 +75,5 @@ dependencies {
     implementation(libs.play.services.location)
 
     implementation(libs.kotlinx.coroutines.android)
+    implementation(project(":domain"))
 }

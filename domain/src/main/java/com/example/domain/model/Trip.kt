@@ -1,4 +1,4 @@
-package com.example.skywise.domain.model
+package com.example.domain.model
 
 data class Trip(
     val id: Long = 0,

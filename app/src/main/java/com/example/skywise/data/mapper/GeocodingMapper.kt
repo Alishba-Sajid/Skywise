@@ -2,7 +2,7 @@ package com.example.skywise.data.mapper
 
 import com.example.skywise.data.remote.dto.CityResultDto
 import com.example.skywise.data.remote.dto.GeocodingResponseDto
-import com.example.skywise.domain.model.City
+import com.example.domain.model.City
 
 fun CityResultDto.toDomain(): City {
     return City(

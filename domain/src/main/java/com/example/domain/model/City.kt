@@ -1,4 +1,4 @@
-package com.example.skywise.domain.model
+package com.example.domain.model
 
 data class City(
     val name: String,

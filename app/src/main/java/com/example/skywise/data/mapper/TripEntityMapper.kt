@@ -1,8 +1,8 @@
 package com.example.skywise.data.mapper
 
 import com.example.skywise.data.local.entity.TripEntity
-import com.example.skywise.domain.model.City
-import com.example.skywise.domain.model.Trip
+import com.example.domain.model.City
+import com.example.domain.model.Trip
 
 fun TripEntity.toDomain(): Trip {
     return Trip(

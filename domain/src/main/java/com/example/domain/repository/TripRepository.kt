@@ -1,7 +1,7 @@
-package com.example.skywise.domain.repository
+package com.example.domain.repository
 
-import com.example.skywise.domain.model.Trip
-import com.example.skywise.domain.model.TripWeatherDay
+import com.example.domain.model.Trip
+import com.example.domain.model.TripWeatherDay
 import kotlinx.coroutines.flow.Flow
 
 interface TripRepository {

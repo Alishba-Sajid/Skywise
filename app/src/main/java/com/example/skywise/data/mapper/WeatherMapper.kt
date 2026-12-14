@@ -1,10 +1,10 @@
 package com.example.skywise.data.mapper
 
 import com.example.skywise.data.remote.dto.WeatherResponseDto
-import com.example.skywise.domain.model.CurrentWeather
-import com.example.skywise.domain.model.DailyForecast
-import com.example.skywise.domain.model.HourlyForecast
-import com.example.skywise.domain.model.WeatherInfo
+import com.example.domain.model.CurrentWeather
+import com.example.domain.model.DailyForecast
+import com.example.domain.model.HourlyForecast
+import com.example.domain.model.WeatherInfo
 
 
 fun WeatherResponseDto.toDomain(

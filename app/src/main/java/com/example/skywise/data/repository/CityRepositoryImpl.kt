@@ -4,8 +4,8 @@ import com.example.skywise.data.local.dao.CityDao
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.mapper.toEntity
 import com.example.skywise.data.remote.api.GeocodingApiService
-import com.example.skywise.domain.model.City
-import com.example.skywise.domain.repository.CityRepository
+import com.example.domain.model.City
+import com.example.domain.repository.CityRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

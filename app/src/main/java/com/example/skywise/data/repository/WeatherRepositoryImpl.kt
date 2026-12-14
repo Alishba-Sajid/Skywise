@@ -5,10 +5,8 @@ import com.example.skywise.data.local.entity.WeatherCacheEntity
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.remote.api.WeatherApiService
 import com.example.skywise.data.remote.dto.WeatherResponseDto
-import com.example.skywise.domain.model.WeatherInfo
-import com.example.skywise.domain.repository.WeatherRepository
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.decodeFromString
+import com.example.domain.model.WeatherInfo
+import com.example.domain.repository.WeatherRepository
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
 import java.io.IOException

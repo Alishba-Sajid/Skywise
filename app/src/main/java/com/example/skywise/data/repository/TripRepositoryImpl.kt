@@ -3,10 +3,10 @@ package com.example.skywise.data.repository
 import com.example.skywise.data.local.dao.TripDao
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.mapper.toEntity
-import com.example.skywise.domain.model.Trip
-import com.example.skywise.domain.model.TripWeatherDay
-import com.example.skywise.domain.repository.TripRepository
-import com.example.skywise.domain.repository.WeatherRepository
+import com.example.domain.model.Trip
+import com.example.domain.model.TripWeatherDay
+import com.example.domain.repository.TripRepository
+import com.example.domain.repository.WeatherRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
