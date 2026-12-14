@@ -1,6 +1,6 @@
-package com.example.skywise.data.remote.api
+package com.example.skywise.core.network.api
 
-import com.example.skywise.data.remote.dto.AirQualityResponseDto
+import com.example.skywise.core.network.dto.AirQualityResponseDto
 import retrofit2.http.GET
 import retrofit2.http.Query
 

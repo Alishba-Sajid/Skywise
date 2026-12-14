@@ -26,3 +26,4 @@ rootProject.name = "Skywise"
 include(":app")
 include(":domain")
 include(":core:common")
+include(":core:network")

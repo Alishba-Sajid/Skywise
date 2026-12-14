@@ -3,7 +3,7 @@ package com.example.skywise.data.repository
 import com.example.skywise.data.local.dao.CityDao
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.mapper.toEntity
-import com.example.skywise.data.remote.api.GeocodingApiService
+import com.example.skywise.core.network.api.GeocodingApiService
 import com.example.domain.model.City
 import com.example.domain.repository.CityRepository
 import kotlinx.coroutines.flow.Flow

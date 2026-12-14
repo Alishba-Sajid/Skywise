@@ -1,10 +1,9 @@
-
-package com.example.skywise.data.remote
+package com.example.skywise.core.network
 
 import kotlinx.serialization.json.Json
+import okhttp3.MediaType.Companion.toMediaType
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import okhttp3.MediaType.Companion.toMediaType
 
 object RetrofitClient {
 

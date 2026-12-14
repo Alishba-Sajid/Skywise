@@ -1,6 +1,6 @@
 package com.example.skywise.data.mapper
 
-import com.example.skywise.data.remote.dto.AirQualityResponseDto
+import com.example.skywise.core.network.dto.AirQualityResponseDto
 import com.example.domain.model.AirQualityInfo
 import kotlin.math.roundToInt
 

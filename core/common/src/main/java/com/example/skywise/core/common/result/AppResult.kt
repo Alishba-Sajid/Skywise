@@ -1,4 +1,4 @@
-package com.example.common.result
+package com.example.skywise.core.common.result
 
 sealed interface AppResult<out T> {
 

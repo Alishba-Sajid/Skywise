@@ -1,8 +1,8 @@
 package com.example.skywise.di
 
-import com.example.skywise.data.remote.api.AirQualityApiService
-import com.example.skywise.data.remote.api.GeocodingApiService
-import com.example.skywise.data.remote.api.WeatherApiService
+import com.example.skywise.core.network.api.AirQualityApiService
+import com.example.skywise.core.network.api.GeocodingApiService
+import com.example.skywise.core.network.api.WeatherApiService
 import com.example.skywise.data.local.dao.CityDao
 import com.example.skywise.data.local.dao.TripDao
 import com.example.skywise.data.local.dao.WeatherCacheDao

@@ -3,8 +3,8 @@ package com.example.skywise.data.repository
 import com.example.skywise.data.local.dao.WeatherCacheDao
 import com.example.skywise.data.local.entity.WeatherCacheEntity
 import com.example.skywise.data.mapper.toDomain
-import com.example.skywise.data.remote.api.WeatherApiService
-import com.example.skywise.data.remote.dto.WeatherResponseDto
+import com.example.skywise.core.network.api.WeatherApiService
+import com.example.skywise.core.network.dto.WeatherResponseDto
 import com.example.domain.model.WeatherInfo
 import com.example.domain.repository.WeatherRepository
 import kotlinx.serialization.json.Json

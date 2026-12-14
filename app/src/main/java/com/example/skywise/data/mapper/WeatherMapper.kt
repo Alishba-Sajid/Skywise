@@ -1,6 +1,6 @@
 package com.example.skywise.data.mapper
 
-import com.example.skywise.data.remote.dto.WeatherResponseDto
+import com.example.skywise.core.network.dto.WeatherResponseDto
 import com.example.domain.model.CurrentWeather
 import com.example.domain.model.DailyForecast
 import com.example.domain.model.HourlyForecast

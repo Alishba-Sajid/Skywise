@@ -1,6 +1,6 @@
-package com.example.skywise.data.remote.api
+package com.example.skywise.core.network.api
 
-import com.example.skywise.data.remote.dto.GeocodingResponseDto
+import com.example.skywise.core.network.dto.GeocodingResponseDto
 import retrofit2.http.GET
 import retrofit2.http.Query
 

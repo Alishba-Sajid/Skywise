@@ -56,10 +56,6 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.compose)
 
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.serialization)
-
-    implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
@@ -76,4 +72,5 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(project(":domain"))
     implementation(project(":core:common"))
+    implementation(project(":core:network"))
 }

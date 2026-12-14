@@ -1,4 +1,4 @@
-package com.example.skywise.data.remote.dto
+package com.example.skywise.core.network.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
