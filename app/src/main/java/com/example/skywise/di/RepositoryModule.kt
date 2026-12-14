@@ -14,6 +14,9 @@ import com.example.domain.repository.AirQualityRepository
 import com.example.domain.repository.CityRepository
 import com.example.domain.repository.TripRepository
 import com.example.domain.repository.WeatherRepository
+import com.example.domain.repository.SettingsRepository
+import com.example.skywise.core.datastore.repository.DataStoreSettingsRepository
+import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val repositoryModule = module {
@@ -42,6 +45,12 @@ val repositoryModule = module {
         TripRepositoryImpl(
             tripDao = get<TripDao>(),
             weatherRepository = get<WeatherRepository>()
+        )
+    }
+
+    single<SettingsRepository> {
+        DataStoreSettingsRepository(
+            context = androidContext()
         )
     }
 }

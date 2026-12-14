@@ -60,13 +60,10 @@ dependencies {
     implementation(libs.koin.android)
     implementation(libs.koin.compose)
 
-
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
 
     implementation(libs.navigation.compose)
-
-    implementation(libs.datastore.preferences)
 
     implementation(libs.lifecycle.runtime.compose)
     implementation(libs.lifecycle.viewmodel.compose)
@@ -78,4 +75,5 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:network"))
     implementation(project(":core:database"))
+    implementation(project(":core:datastore"))
 }
