@@ -1,6 +1,6 @@
 package com.example.skywise.data.repository
 
-import com.example.skywise.data.local.dao.TripDao
+import com.example.skywise.core.database.dao.TripDao
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.mapper.toEntity
 import com.example.domain.model.Trip

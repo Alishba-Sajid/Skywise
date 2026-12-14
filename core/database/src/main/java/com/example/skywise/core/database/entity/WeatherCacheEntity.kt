@@ -1,4 +1,4 @@
-package com.example.skywise.data.local.entity
+package com.example.skywise.core.database.entity
 
 import androidx.room.Entity
 

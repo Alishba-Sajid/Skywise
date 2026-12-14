@@ -1,6 +1,6 @@
 package com.example.skywise.data.repository
 
-import com.example.skywise.data.local.dao.CityDao
+import com.example.skywise.core.database.dao.CityDao
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.mapper.toEntity
 import com.example.skywise.core.network.api.GeocodingApiService

@@ -1,7 +1,7 @@
 package com.example.skywise.data.repository
 
-import com.example.skywise.data.local.dao.WeatherCacheDao
-import com.example.skywise.data.local.entity.WeatherCacheEntity
+import com.example.skywise.core.database.dao.WeatherCacheDao
+import com.example.skywise.core.database.entity.WeatherCacheEntity
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.core.network.api.WeatherApiService
 import com.example.skywise.core.network.dto.WeatherResponseDto

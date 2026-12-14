@@ -1,6 +1,6 @@
 package com.example.skywise.data.mapper
 
-import com.example.skywise.data.local.entity.TripEntity
+import com.example.skywise.core.database.entity.TripEntity
 import com.example.domain.model.City
 import com.example.domain.model.Trip
 

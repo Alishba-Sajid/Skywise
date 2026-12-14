@@ -1,6 +1,6 @@
 package com.example.skywise.data.mapper
 
-import com.example.skywise.data.local.entity.CityEntity
+import com.example.skywise.core.database.entity.CityEntity
 import com.example.domain.model.City
 
 fun CityEntity.toDomain(): City {

@@ -1,10 +1,10 @@
-package com.example.skywise.data.local.dao
+package com.example.skywise.core.database.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.example.skywise.data.local.entity.WeatherCacheEntity
+import com.example.skywise.core.database.entity.WeatherCacheEntity
 
 @Dao
 interface WeatherCacheDao {

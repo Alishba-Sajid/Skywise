@@ -1,13 +1,13 @@
-package com.example.skywise.data.local
+package com.example.skywise.core.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
-import com.example.skywise.data.local.dao.CityDao
-import com.example.skywise.data.local.dao.TripDao
-import com.example.skywise.data.local.dao.WeatherCacheDao
-import com.example.skywise.data.local.entity.CityEntity
-import com.example.skywise.data.local.entity.TripEntity
-import com.example.skywise.data.local.entity.WeatherCacheEntity
+import com.example.skywise.core.database.dao.CityDao
+import com.example.skywise.core.database.dao.TripDao
+import com.example.skywise.core.database.dao.WeatherCacheDao
+import com.example.skywise.core.database.entity.CityEntity
+import com.example.skywise.core.database.entity.TripEntity
+import com.example.skywise.core.database.entity.WeatherCacheEntity
 
 @Database(
     entities = [
