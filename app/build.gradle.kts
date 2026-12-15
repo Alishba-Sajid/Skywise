@@ -1,8 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
+
 }
 android {
     namespace = "com.example.skywise"
@@ -53,15 +52,10 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.serialization)
-    implementation(libs.kotlinx.serialization.json)
-
     implementation(libs.koin.android)
     implementation(libs.koin.compose)
 
     implementation(libs.room.runtime)
-    ksp(libs.room.compiler)
 
     implementation(libs.navigation.compose)
 
@@ -76,4 +70,5 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":core:database"))
     implementation(project(":core:datastore"))
+    implementation(project(":data"))
 }

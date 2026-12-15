@@ -20,7 +20,7 @@ android {
 }
 
 dependencies {
-    implementation(libs.retrofit)
+    api(libs.retrofit)
     implementation(libs.retrofit.serialization)
     implementation(libs.kotlinx.serialization.json)
 }
