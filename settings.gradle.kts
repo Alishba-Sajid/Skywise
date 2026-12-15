@@ -30,3 +30,6 @@ include(":core:network")
 include(":core:database")
 include(":core:datastore")
 include(":data")
+include(":feature:onboarding")
+include(":feature:auth")
+

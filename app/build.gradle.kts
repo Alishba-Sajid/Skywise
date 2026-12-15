@@ -71,4 +71,6 @@ dependencies {
     implementation(project(":core:database"))
     implementation(project(":core:datastore"))
     implementation(project(":data"))
+    implementation(project(":feature:onboarding"))
+    implementation(project(":feature:auth"))
 }
