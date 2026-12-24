@@ -1,4 +1,4 @@
-﻿package com.example.skywise.core.common
+package com.example.skywise.core.common
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

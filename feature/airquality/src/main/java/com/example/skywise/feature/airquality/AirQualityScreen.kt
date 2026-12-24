@@ -1,12 +1,14 @@
-﻿package com.example.skywise.feature.airquality
+package com.example.skywise.feature.airquality
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.skywise.core.common.aqiAdvice
@@ -20,6 +22,8 @@ fun AirQualityScreen(
     airQuality: AirQuality?,
     isLoading: Boolean
 ) {
+    val wide = LocalConfiguration.current.screenWidthDp >= 700
+    val columns = if (wide) 3 else 2
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Text("Air Quality", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
@@ -35,16 +39,6 @@ fun AirQualityScreen(
                 }
             }
             else -> {
-                SkyCard {
-                    Text("European AQI", style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.height(4.dp))
-                    Text("${airQuality.aqi ?: "--"}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Text(airQuality.category, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    Spacer(Modifier.height(12.dp))
-                    Text(aqiAdvice(airQuality.category), style = MaterialTheme.typography.bodyMedium)
-                }
-                Spacer(Modifier.height(16.dp))
-                SectionHeader("Pollutants (µg/m³)")
                 val pollutants = listOf(
                     "PM2.5" to airQuality.pm25,
                     "PM10" to airQuality.pm10,
@@ -53,7 +47,23 @@ fun AirQualityScreen(
                     "SO₂" to airQuality.sulphurDioxide,
                     "CO" to airQuality.carbonMonoxide
                 )
-                LazyVerticalGrid(columns = GridCells.Fixed(2), verticalArrangement = Arrangement.spacedBy(10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(columns),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    item(span = { GridItemSpan(columns) }) {
+                        SkyCard {
+                            Text("European AQI", style = MaterialTheme.typography.labelLarge)
+                            Spacer(Modifier.height(4.dp))
+                            Text("${airQuality.aqi ?: "--"}", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            Text(airQuality.category, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.height(12.dp))
+                            Text(aqiAdvice(airQuality.category), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    item(span = { GridItemSpan(columns) }) { SectionHeader("Pollutants (µg/m³)") }
                     items(pollutants) { (label, value) ->
                         SkyCard {
                             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

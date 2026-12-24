@@ -1,4 +1,4 @@
-﻿package com.example.skywise.core.location
+package com.example.skywise.core.location
 
 import com.example.skywise.domain.repository.LocationRepository
 import org.koin.android.ext.koin.androidContext

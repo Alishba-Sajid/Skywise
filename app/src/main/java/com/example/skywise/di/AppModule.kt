@@ -1,4 +1,4 @@
-﻿package com.example.skywise.di
+package com.example.skywise.di
 
 import com.example.skywise.core.database.databaseModule
 import com.example.skywise.core.datastore.dataStoreModule

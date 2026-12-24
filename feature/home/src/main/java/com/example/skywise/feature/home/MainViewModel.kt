@@ -8,28 +8,6 @@ import com.example.skywise.domain.repository.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-data class HomeUiState(
-    val isLoading: Boolean = false,
-    val isRefreshing: Boolean = false,
-    val settings: WeatherSettings = WeatherSettings(),
-    val city: City? = null,
-    val weather: WeatherBundle? = null,
-    val error: String? = null,
-    val locationPermissionDenied: Boolean = false,
-    val usingCached: Boolean = false,
-    val statusMessage: String? = null
-)
-
-sealed interface HomeIntent {
-    data object Refresh : HomeIntent
-    data object RequestLocation : HomeIntent
-    data class LocationPermissionResult(val granted: Boolean) : HomeIntent
-    data class LocationResolved(val lat: Double, val lon: Double) : HomeIntent
-    data class LocationFailed(val message: String) : HomeIntent
-    data class SelectCity(val city: City) : HomeIntent
-    data object ClearMessage : HomeIntent
-}
-
 class MainViewModel(
     private val weatherRepository: WeatherRepository,
     private val cityRepository: CityRepository,

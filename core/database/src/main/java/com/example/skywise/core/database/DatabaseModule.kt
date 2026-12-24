@@ -1,4 +1,4 @@
-﻿package com.example.skywise.core.database
+package com.example.skywise.core.database
 
 import androidx.room.Room
 import org.koin.android.ext.koin.androidContext

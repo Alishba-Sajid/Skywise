@@ -45,7 +45,6 @@ class CityRepositoryImpl(
                     )
                 } else null
             } catch (_: Exception) {
-                // fallback to a coordinate-based city
                 City(
                     name = "Current location",
                     country = "",

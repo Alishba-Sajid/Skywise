@@ -1,4 +1,4 @@
-﻿package com.example.skywise.data.di
+package com.example.skywise.data.di
 
 import com.example.skywise.core.network.createApi
 import com.example.skywise.data.remote.OpenMeteoAirQualityApi

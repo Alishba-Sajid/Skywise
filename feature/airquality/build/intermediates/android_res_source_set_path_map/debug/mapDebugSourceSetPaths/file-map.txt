@@ -1,9 +1,0 @@
-com.example.skywise.feature.airquality-pngs-0 C:\Users\alish\AndroidStudioProjects\Skywise\feature\airquality\build\generated\res\pngs\debug
-com.example.skywise.feature.airquality-updated_navigation_xml-1 C:\Users\alish\AndroidStudioProjects\Skywise\feature\airquality\build\generated\updated_navigation_xml\debug
-com.example.skywise.feature.airquality-mergeDebugResources-2 C:\Users\alish\AndroidStudioProjects\Skywise\feature\airquality\build\intermediates\incremental\debug\mergeDebugResources\merged.dir
-com.example.skywise.feature.airquality-mergeDebugResources-3 C:\Users\alish\AndroidStudioProjects\Skywise\feature\airquality\build\intermediates\incremental\debug\mergeDebugResources\stripped.dir
-com.example.skywise.feature.airquality-debug-4 C:\Users\alish\AndroidStudioProjects\Skywise\feature\airquality\build\intermediates\merged_res\debug\mergeDebugResources
-com.example.skywise.feature.airquality-debug-5 C:\Users\alish\AndroidStudioProjects\Skywise\feature\airquality\build\intermediates\packaged_res\debug\packageDebugResources
-com.example.skywise.feature.airquality-debug-6 C:\Users\alish\AndroidStudioProjects\Skywise\feature\airquality\src\debug\res
-com.example.skywise.feature.airquality-main-7 C:\Users\alish\AndroidStudioProjects\Skywise\feature\airquality\src\main\res
-gradleHome-0 C:\Users\alish\.gradle

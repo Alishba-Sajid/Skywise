@@ -2,7 +2,9 @@ package com.example.skywise.feature.welcome
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,42 +28,39 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
             .padding(24.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().widthIn(max = 560.dp).align(Alignment.Center).verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+            verticalArrangement = Arrangement.Center
         ) {
+            Text("🌤️", fontSize = 96.sp)
+            Spacer(Modifier.height(20.dp))
+            Text(
+                text = "Skywise",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+                color = CloudWhite
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = "Your smart weather companion for daily planning.",
+                style = MaterialTheme.typography.titleMedium,
+                color = CloudWhite.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center
+            )
             Spacer(Modifier.height(24.dp))
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("🌤️", fontSize = 96.sp)
-                Spacer(Modifier.height(20.dp))
-                Text(
-                    text = "Skywise",
-                    style = MaterialTheme.typography.displaySmall,
-                    fontWeight = FontWeight.Bold,
-                    color = CloudWhite
-                )
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    text = "Your smart weather companion for daily planning.",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = CloudWhite.copy(alpha = 0.9f),
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(24.dp))
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.25f)),
-                    shape = RoundedCornerShape(20.dp)
-                ) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FeatureLine("📍", "Automatic location-based weather")
-                        FeatureLine("📅", "Hourly & 7-day forecasts")
-                        FeatureLine("🌱", "Air quality and health guidance")
-                        FeatureLine("🧺", "Laundry drying recommendations")
-                        FeatureLine("🧳", "Weather-aware trip planning")
-                    }
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.25f)),
+                shape = RoundedCornerShape(20.dp)
+            ) {
+                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FeatureLine("📍", "Automatic location-based weather")
+                    FeatureLine("🕒", "Hourly & 7-day forecasts")
+                    FeatureLine("🌬️", "Air quality and health guidance")
+                    FeatureLine("👕", "Laundry drying recommendations")
+                    FeatureLine("🧳", "Weather-aware trip planning")
                 }
             }
-
+            Spacer(Modifier.height(28.dp))
             Button(
                 onClick = onGetStarted,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
