@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml:2:13-83
+INJECTED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml:2:13-83
+	package
+		INJECTED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml
+	xmlns:android
+		ADDED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml:2:23-81
+uses-sdk
+INJECTED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml reason: use-sdk injection requested
+INJECTED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml
+INJECTED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml
+	android:targetSdkVersion
+		INJECTED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml
+	android:minSdkVersion
+		INJECTED from C:\Users\alish\AndroidStudioProjects\Skywise\core\common\build\intermediates\tmp\ProcessLibraryManifest\debug\tempAndroidManifest13507258985024391634.xml
