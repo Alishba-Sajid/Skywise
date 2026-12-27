@@ -1,139 +1,145 @@
 package com.example.skywise.feature.trip
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Luggage
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.skywise.core.common.*
-import com.example.skywise.domain.model.*
-import com.example.skywise.feature.cities.CityPicker
-import com.example.skywise.ui.components.*
-import com.example.skywise.ui.theme.SkywiseTheme
+import com.example.skywise.core.common.formatDegrees
+import com.example.skywise.core.common.formatWind
+import com.example.skywise.core.common.shortDate
+import com.example.skywise.core.common.shortDay
+import com.example.skywise.domain.model.City
+import com.example.skywise.domain.model.DailyForecast
+import com.example.skywise.domain.model.Trip
+import com.example.skywise.domain.model.WeatherSettings
+import com.example.skywise.ui.components.DailyRow
+import com.example.skywise.ui.components.LoadingBox
+import com.example.skywise.ui.components.MessageAction
+import com.example.skywise.ui.components.MessageBox
+import com.example.skywise.ui.components.SkyCard
+import com.example.skywise.ui.components.SkyScreen
+import com.example.skywise.ui.theme.Dimens
 
-@OptIn(ExperimentalMaterial3Api::class)
+private const val NEW_TRIP_ID = 0L
+
 @Composable
 fun TripPlannerScreen(
-    trips: List<Trip>,
-    settings: WeatherSettings,
-    onSaveTrip: (Trip) -> Unit,
-    onDeleteTrip: (Long) -> Unit,
-    onSearchCities: suspend (String) -> Result<List<City>>,
-    onDestinationWeather: suspend (City) -> Result<WeatherBundle>
+    state: TripPlannerUiState,
+    onIntent: (TripPlannerIntent) -> Unit,
+    onSearchCities: suspend (String) -> Result<List<City>>
 ) {
-    var showCreate by remember { mutableStateOf(false) }
-    var tripName by remember { mutableStateOf("") }
-    var destination by remember { mutableStateOf<City?>(null) }
-    var startDate by remember { mutableStateOf(java.time.LocalDate.now().toString()) }
-    var endDate by remember { mutableStateOf(java.time.LocalDate.now().plusDays(3).toString()) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var expandedTrip by remember { mutableStateOf<Long?>(null) }
-    val wide = LocalConfiguration.current.screenWidthDp >= 700
+    var editedTripId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletedTripId by rememberSaveable { mutableStateOf<Long?>(null) }
 
-    Scaffold(
-        containerColor = Color.Transparent,
-        topBar = {
-            TopAppBar(
-                title = { Text("Trip Planner") },
-                actions = { TextButton(onClick = { showCreate = true }) { Text("+ New Trip") } }
-            )
-        }
-    ) { padding ->
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(SkywiseTheme.extraColors.backgroundGradient)
-                .padding(padding),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            Column(Modifier.fillMaxWidth().widthIn(max = 1040.dp).padding(16.dp)) {
-                if (trips.isEmpty()) {
-                    SkyCard {
-                        Text("No saved trips", fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.height(6.dp))
-                        Text("Create a trip to see destination weather and practical travel suggestions.")
-                    }
-                } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(trips) { trip ->
-                            SkyCard {
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(trip.name, fontWeight = FontWeight.Bold)
-                                        Text(trip.destination.displayName, style = MaterialTheme.typography.bodySmall)
-                                        Text("${trip.startDate} -> ${trip.endDate}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                    Row {
-                                        TextButton(onClick = { expandedTrip = if (expandedTrip == trip.id) null else trip.id }) { Text("Weather") }
-                                        IconButton(onClick = { onDeleteTrip(trip.id) }) { Icon(Icons.Outlined.Delete, "Delete") }
-                                    }
-                                }
-                                if (expandedTrip == trip.id) {
-                                    Spacer(Modifier.height(10.dp))
-                                    TripWeatherSection(trip, settings, onDestinationWeather)
-                                }
-                            }
-                        }
-                    }
-                }
+    SkyScreen(
+        title = "Trips",
+        actions = {
+            FilledTonalButton(onClick = { editedTripId = NEW_TRIP_ID }) {
+                Icon(Icons.Rounded.Add, contentDescription = null)
+                Text("New trip", Modifier.padding(start = 6.dp))
             }
+        }
+    ) {
+        when {
+            state.isLoading -> LoadingBox("Loading trips...")
+            state.trips.isEmpty() -> MessageBox(
+                icon = Icons.Rounded.Luggage,
+                title = "No trips yet",
+                message = "Add a trip to see the weather at your destination and what to pack.",
+                primaryAction = MessageAction("Plan a trip") { editedTripId = NEW_TRIP_ID }
+            )
+            else -> TripList(
+                state = state,
+                onIntent = onIntent,
+                onEdit = { editedTripId = it.id },
+                onDelete = { deletedTripId = it.id }
+            )
         }
     }
 
-    if (showCreate) {
-        ModalBottomSheet(onDismissRequest = { showCreate = false }) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                Column(
-                    Modifier.fillMaxWidth().widthIn(max = 720.dp).padding(20.dp).padding(bottom = 24.dp).verticalScroll(rememberScrollState())
+    editedTripId?.let { id ->
+        TripEditorSheet(
+            trip = state.trips.find { it.id == id },
+            onSearchCities = onSearchCities,
+            onSave = {
+                onIntent(TripPlannerIntent.Save(it))
+                editedTripId = null
+            },
+            onDismiss = { editedTripId = null }
+        )
+    }
+
+    state.trips.find { it.id == deletedTripId }?.let { trip ->
+        DeleteTripDialog(
+            trip = trip,
+            onConfirm = {
+                onIntent(TripPlannerIntent.Delete(trip))
+                deletedTripId = null
+            },
+            onDismiss = { deletedTripId = null }
+        )
+    }
+}
+
+@Composable
+private fun TripList(
+    state: TripPlannerUiState,
+    onIntent: (TripPlannerIntent) -> Unit,
+    onEdit: (Trip) -> Unit,
+    onDelete: (Trip) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.ItemSpacing),
+        contentPadding = PaddingValues(
+            start = Dimens.ScreenPadding,
+            end = Dimens.ScreenPadding,
+            bottom = Dimens.SectionSpacing
+        )
+    ) {
+        items(state.trips, key = { it.id }) { trip ->
+            val isOpen = trip.id == state.openTripId
+            SkyCard {
+                TripHeader(trip, onEdit = { onEdit(trip) }, onDelete = { onDelete(trip) })
+                TextButton(
+                    onClick = { onIntent(TripPlannerIntent.ToggleWeather(trip)) },
+                    contentPadding = PaddingValues(horizontal = 0.dp)
                 ) {
-                    Text("Create Trip", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(value = tripName, onValueChange = { tripName = it }, label = { Text("Trip name") }, modifier = Modifier.fillMaxWidth())
-                    Spacer(Modifier.height(10.dp))
-                    Text("Destination", style = MaterialTheme.typography.labelLarge)
-                    CityPicker(onSearch = onSearchCities, onSelect = { destination = it })
-                    destination?.let { Text("Selected: ${it.displayName}", color = MaterialTheme.colorScheme.primary) }
-                    Spacer(Modifier.height(10.dp))
-                    if (wide) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedTextField(value = startDate, onValueChange = { startDate = it }, label = { Text("Departure (YYYY-MM-DD)") }, modifier = Modifier.weight(1f))
-                            OutlinedTextField(value = endDate, onValueChange = { endDate = it }, label = { Text("Return (YYYY-MM-DD)") }, modifier = Modifier.weight(1f))
-                        }
-                    } else {
-                        OutlinedTextField(value = startDate, onValueChange = { startDate = it }, label = { Text("Departure (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
-                        Spacer(Modifier.height(8.dp))
-                        OutlinedTextField(value = endDate, onValueChange = { endDate = it }, label = { Text("Return (YYYY-MM-DD)") }, modifier = Modifier.fillMaxWidth())
-                    }
-                    errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-                    Spacer(Modifier.height(16.dp))
-                    Button(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            val dest = destination
-                            val start = runCatching { java.time.LocalDate.parse(startDate) }.getOrNull()
-                            val end = runCatching { java.time.LocalDate.parse(endDate) }.getOrNull()
-                            when {
-                                dest == null -> errorMessage = "Please select a destination city."
-                                start == null || end == null -> errorMessage = "Use YYYY-MM-DD for travel dates."
-                                end.isBefore(start) -> errorMessage = "Return date cannot be before departure."
-                                else -> {
-                                    onSaveTrip(Trip(name = tripName.ifBlank { dest.name }, destination = dest, startDate = startDate, endDate = endDate))
-                                    tripName = ""; destination = null; errorMessage = null; showCreate = false
-                                }
-                            }
-                        }
-                    ) { Text("Save Trip") }
+                    Text(if (isOpen) "Hide weather" else "Show weather")
+                }
+                if (isOpen) {
+                    TripWeatherSection(
+                        weather = state.openTripWeather,
+                        settings = state.settings,
+                        onRetry = { onIntent(TripPlannerIntent.RetryWeather(trip)) }
+                    )
                 }
             }
         }
@@ -141,47 +147,78 @@ fun TripPlannerScreen(
 }
 
 @Composable
-private fun TripWeatherSection(
-    trip: Trip,
-    settings: WeatherSettings,
-    onDestinationWeather: suspend (City) -> Result<WeatherBundle>
-) {
-    var bundle by remember { mutableStateOf<WeatherBundle?>(null) }
-    var loading by remember { mutableStateOf(true) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(trip.destination.key) {
-        loading = true
-        val daysAhead = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), runCatching { java.time.LocalDate.parse(trip.startDate) }.getOrDefault(java.time.LocalDate.now()))
-        if (daysAhead > 7) {
-            error = "Forecast is only available up to 7 days ahead. Your trip dates are beyond the forecast horizon."
-            loading = false
-        } else {
-            onDestinationWeather(trip.destination).fold(
-                onSuccess = { bundle = it; error = null },
-                onFailure = { error = it.userMessage() }
+private fun TripHeader(trip: Trip, onEdit: () -> Unit, onDelete: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(trip.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = trip.destination.displayName,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            loading = false
+            Text(
+                text = "${trip.startDate.shortDate()} to ${trip.endDate.shortDate()}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
         }
+        IconButton(onClick = onEdit) { Icon(Icons.Rounded.Edit, contentDescription = "Edit ${trip.name}") }
+        IconButton(onClick = onDelete) { Icon(Icons.Rounded.Delete, contentDescription = "Delete ${trip.name}") }
     }
+}
 
-    if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-    error?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
-    bundle?.let { b ->
-        val first = b.daily.firstOrNull()
-        if (first != null) {
-            Text("${weatherDescription(first.weatherCode)} | ${first.minTemp.formatTemp(settings.temperatureUnit)} / ${first.maxTemp.formatTemp(settings.temperatureUnit)}", fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(6.dp))
-            val advice = buildList {
-                if ((first.precipitationProbability ?: 0) >= 40) add("🌂 Carry an umbrella - rain is expected.")
-                if (first.maxTemp >= 30) add("🥤 Stay hydrated and use sun protection.")
-                if (first.minTemp <= 10) add("🧥 Pack warm clothing for cold conditions.")
-                if ((first.windSpeed ?: 0.0) >= 25) add("💨 Strong winds expected; review outdoor plans.")
-                if (isEmpty()) add("✅ Conditions look comfortable for your trip.")
+@Composable
+private fun TripWeatherSection(weather: TripWeather, settings: WeatherSettings, onRetry: () -> Unit) {
+    when (weather) {
+        TripWeather.Loading -> Box(Modifier.padding(vertical = 12.dp)) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+        is TripWeather.Failed -> Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(weather.message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            TextButton(onClick = onRetry) { Text("Try again") }
+        }
+        is TripWeather.Loaded -> Column {
+            TripDays(weather.forecast.days, settings)
+            TripAdvice.suggest(weather.forecast.days).forEach {
+                Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
             }
-            advice.forEach { Text("- $it", style = MaterialTheme.typography.bodySmall) }
-            Spacer(Modifier.height(6.dp))
-            Text("Forecast covers the next 7 days; check again closer to departure.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            weather.forecast.message?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun TripDays(days: List<DailyForecast>, settings: WeatherSettings) {
+    if (days.isEmpty()) return
+    val tripRange = days.minOf { it.minTemp }..days.maxOf { it.maxTemp }
+    days.forEach { day ->
+        DailyRow(
+            day = "${day.date.shortDay()} ${day.date.shortDate()}",
+            date = day.windSpeed?.let { "Wind ${it.formatWind(settings.windSpeedUnit)}" }.orEmpty(),
+            weatherCode = day.weatherCode,
+            rainChance = day.precipitationProbability,
+            minLabel = day.minTemp.formatDegrees(settings.temperatureUnit),
+            maxLabel = day.maxTemp.formatDegrees(settings.temperatureUnit),
+            range = day.minTemp..day.maxTemp,
+            weekRange = tripRange
+        )
+    }
+}
+
+@Composable
+private fun DeleteTripDialog(trip: Trip, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete ${trip.name}?") },
+        text = { Text("The trip will be removed from this device.") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Keep") } }
+    )
 }

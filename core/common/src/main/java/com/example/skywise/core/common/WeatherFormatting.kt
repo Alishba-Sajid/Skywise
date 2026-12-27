@@ -1,6 +1,7 @@
 package com.example.skywise.core.common
 
-import com.example.skywise.domain.model.*
+import com.example.skywise.domain.model.TemperatureUnit
+import com.example.skywise.domain.model.WindSpeedUnit
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -9,34 +10,44 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-fun Double.formatTemp(unit: TemperatureUnit): String = "${this.roundToInt()}${unit.symbol}"
-fun Double.formatWind(unit: WindSpeedUnit): String = "${this.roundToInt()} ${unit.symbol}"
+fun Double.formatTemp(unit: TemperatureUnit): String = "${toUnit(unit).roundToInt()}${unit.symbol}"
 
-fun String.hourLabel(): String = try {
-    LocalDateTime.parse(this).format(DateTimeFormatter.ofPattern("ha", Locale.getDefault()))
-} catch (_: Exception) {
-    try { this.takeLast(5) } catch (_: Exception) { this }
+fun Double.formatDegrees(unit: TemperatureUnit): String = "${toUnit(unit).roundToInt()}°"
+
+fun Double.formatWind(unit: WindSpeedUnit): String {
+    val speed = when (unit) {
+        WindSpeedUnit.KMH -> this
+        WindSpeedUnit.MPH -> this / 1.609344
+        WindSpeedUnit.MS -> this / 3.6
+    }
+    return "${speed.roundToInt()} ${unit.symbol}"
 }
 
-fun String.dayLabel(): String = try {
-    LocalDate.parse(this).format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault()))
-} catch (_: Exception) { this }
-
-fun String.shortDay(): String = try {
-    LocalDate.parse(this).format(DateTimeFormatter.ofPattern("EEE", Locale.getDefault()))
-} catch (_: Exception) { this }
-
-fun String.timeLabel(): String = try {
-    LocalDateTime.parse(this).format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
-} catch (_: Exception) {
-    try {
-        this.substringAfter("T").take(5)
-    } catch (_: Exception) { this }
+private fun Double.toUnit(unit: TemperatureUnit): Double = when (unit) {
+    TemperatureUnit.CELSIUS -> this
+    TemperatureUnit.FAHRENHEIT -> this * 9 / 5 + 32
 }
 
-fun Long.formatFetchedTime(): String = try {
-    LocalDateTime.ofInstant(Instant.ofEpochMilli(this), ZoneId.systemDefault())
-        .format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
-} catch (_: Exception) {
-    ""
+fun String.toDateOrNull(): LocalDate? = runCatching { LocalDate.parse(this) }.getOrNull()
+
+fun String.toDateTimeOrNull(): LocalDateTime? = runCatching { LocalDateTime.parse(this) }.getOrNull()
+
+fun LocalDate.format(pattern: String): String = format(formatter(pattern))
+
+fun LocalDateTime.format(pattern: String): String = format(formatter(pattern))
+
+fun String.hourLabel(): String = toDateTimeOrNull()?.format("h a") ?: this
+
+fun String.timeLabel(): String = toDateTimeOrNull()?.format("h:mm a") ?: this
+
+fun String.shortDay(): String = toDateOrNull()?.format("EEE") ?: this
+
+fun String.shortDate(): String = toDateOrNull()?.format("d MMM") ?: this
+
+fun Long.formatFetchedTime(zone: ZoneId = ZoneId.systemDefault()): String {
+    val fetched = LocalDateTime.ofInstant(Instant.ofEpochMilli(this), zone)
+    val isToday = fetched.toLocalDate() == LocalDate.now(zone)
+    return fetched.format(if (isToday) "h:mm a" else "d MMM, h:mm a")
 }
+
+private fun formatter(pattern: String) = DateTimeFormatter.ofPattern(pattern, Locale.getDefault())

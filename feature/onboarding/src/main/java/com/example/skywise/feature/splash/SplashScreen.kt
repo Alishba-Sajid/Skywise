@@ -1,53 +1,39 @@
 package com.example.skywise.feature.splash
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.skywise.ui.theme.SkywiseTheme
+import com.example.skywise.ui.components.SkywiseLogo
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
+
+private const val SPLASH_MILLIS = 1400L
 
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
     LaunchedEffect(Unit) {
-        delay(1400)
+        delay(SPLASH_MILLIS.milliseconds)
         onFinished()
     }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SkywiseTheme.extraColors.backgroundGradient),
-        contentAlignment = Alignment.Center
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("☀️", fontSize = 72.sp)
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "Skywise",
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onBackground,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = "Understand the weather. Plan your day.",
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Spacer(Modifier.height(32.dp))
-            CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.primary,
-                strokeWidth = 3.dp,
-                modifier = Modifier.size(28.dp)
-            )
-        }
+        SkywiseLogo(Modifier.size(160.dp))
+        Text("Skywise", style = MaterialTheme.typography.displaySmall)
+        Text(
+            text = "Understand the weather. Plan your day.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }

@@ -1,6 +1,7 @@
 package com.example.skywise.domain.model
 
 import kotlinx.serialization.Serializable
+import java.util.Locale
 
 @Serializable
 data class City(
@@ -12,8 +13,18 @@ data class City(
     val timezone: String? = null,
     val isCurrentLocation: Boolean = false
 ) {
-    val displayName: String get() = listOfNotNull(name, admin1?.takeIf { it.isNotBlank() && it != name }, country.takeIf { it.isNotBlank() }).joinToString(", ")
-    val key: String get() = "${"%.2f".format(latitude)}_${"%.2f".format(longitude)}"
+    val displayName: String
+        get() = listOfNotNull(
+            name,
+            admin1?.takeIf { it.isNotBlank() && it != name },
+            country.takeIf { it.isNotBlank() }
+        ).joinToString(", ")
+
+    val shortName: String
+        get() = listOf(name, country).filter { it.isNotBlank() }.joinToString(", ")
+
+    val key: String
+        get() = "%.2f_%.2f".format(Locale.US, latitude, longitude)
 }
 
 @Serializable
@@ -37,6 +48,7 @@ data class WeatherSettings(
     val temperatureUnit: TemperatureUnit = TemperatureUnit.CELSIUS,
     val windSpeedUnit: WindSpeedUnit = WindSpeedUnit.KMH,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    val selectedCity: City? = null,
+    val defaultCity: City? = null,
+    val lastDetectedCity: City? = null,
     val autoLocation: Boolean = true
 )

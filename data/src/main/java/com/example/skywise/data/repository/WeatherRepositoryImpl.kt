@@ -1,16 +1,20 @@
 package com.example.skywise.data.repository
 
-import com.example.skywise.core.common.userMessage
 import com.example.skywise.core.database.dao.WeatherCacheDao
 import com.example.skywise.core.database.entity.WeatherCacheEntity
+import com.example.skywise.data.mapper.toDailyForecasts
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.remote.OpenMeteoAirQualityApi
 import com.example.skywise.data.remote.OpenMeteoForecastApi
+import com.example.skywise.data.remote.apiCall
+import com.example.skywise.domain.model.AirQuality
 import com.example.skywise.domain.model.City
+import com.example.skywise.domain.model.DailyForecast
 import com.example.skywise.domain.model.WeatherBundle
-import com.example.skywise.domain.model.WeatherSettings
 import com.example.skywise.domain.repository.WeatherRepository
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -22,21 +26,16 @@ class WeatherRepositoryImpl(
     private val json: Json
 ) : WeatherRepository {
 
-    override suspend fun getWeather(city: City, settings: WeatherSettings, forceRefresh: Boolean): Result<WeatherBundle> {
-        return runCatching {
-            val forecast = forecastApi.getForecast(
-                latitude = city.latitude,
-                longitude = city.longitude,
-                temperatureUnit = settings.temperatureUnit.apiValue,
-                windSpeedUnit = settings.windSpeedUnit.apiValue
-            )
-            val air = runCatching {
-                airApi.getAirQuality(latitude = city.latitude, longitude = city.longitude).toDomain()
-            }.getOrNull()
-            val bundle = forecast.toDomain(city = city, air = air)
-            cache(bundle)
-            bundle
+    override suspend fun getWeather(city: City): Result<WeatherBundle> = apiCall {
+        coroutineScope {
+            val airQuality = async { getAirQuality(city) }
+            val forecast = forecastApi.getForecast(city.latitude, city.longitude)
+            forecast.toDomain(city, airQuality.await()).also { cache(it) }
         }
+    }
+
+    override suspend fun getDailyForecast(city: City, days: Int): Result<List<DailyForecast>> = apiCall {
+        forecastApi.getForecast(city.latitude, city.longitude, forecastDays = days).toDailyForecasts()
     }
 
     override suspend fun getCachedWeather(city: City): WeatherBundle? = withContext(Dispatchers.IO) {
@@ -45,8 +44,10 @@ class WeatherRepositoryImpl(
         }
     }
 
+    private suspend fun getAirQuality(city: City): AirQuality? =
+        apiCall { airApi.getAirQuality(city.latitude, city.longitude).toDomain() }.getOrNull()
+
     private suspend fun cache(bundle: WeatherBundle) = withContext(Dispatchers.IO) {
-        val payload = json.encodeToString(bundle)
         cacheDao.upsert(
             WeatherCacheEntity(
                 cityKey = bundle.city.key,
@@ -56,7 +57,7 @@ class WeatherRepositoryImpl(
                 latitude = bundle.city.latitude,
                 longitude = bundle.city.longitude,
                 timezone = bundle.city.timezone,
-                payloadJson = payload,
+                payloadJson = json.encodeToString(bundle),
                 fetchedAt = bundle.fetchedAt
             )
         )

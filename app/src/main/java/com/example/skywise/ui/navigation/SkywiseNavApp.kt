@@ -1,177 +1,221 @@
 package com.example.skywise.ui.navigation
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LocalLaundryService
+import androidx.compose.material.icons.rounded.Luggage
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavDestination.Companion.hierarchy
-import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.skywise.feature.airquality.AirQualityScreen
 import com.example.skywise.feature.cities.CitiesScreen
+import com.example.skywise.feature.cities.CitiesViewModel
 import com.example.skywise.feature.forecast.ForecastScreen
 import com.example.skywise.feature.home.HomeIntent
 import com.example.skywise.feature.home.HomeScreen
+import com.example.skywise.feature.home.HomeUiState
 import com.example.skywise.feature.home.HomeViewModel
 import com.example.skywise.feature.laundry.LaundryScreen
 import com.example.skywise.feature.settings.SettingsScreen
+import com.example.skywise.feature.settings.SettingsViewModel
 import com.example.skywise.feature.splash.SplashScreen
 import com.example.skywise.feature.trip.TripPlannerScreen
+import com.example.skywise.feature.trip.TripPlannerViewModel
 import com.example.skywise.feature.welcome.WelcomeScreen
+import com.example.skywise.ui.theme.SkywiseTheme
+import com.example.skywise.ui.theme.WindowWidth
+import com.example.skywise.ui.theme.windowWidth
+import org.koin.androidx.compose.koinViewModel
 
-sealed class Route(val route: String) {
-    data object Splash : Route("splash")
-    data object Welcome : Route("welcome")
-    data object Main : Route("main")
-    data object Forecast : Route("forecast")
-    data object AirQuality : Route("air_quality")
-    data object Laundry : Route("laundry")
-    data object Trip : Route("trip")
-    data object Cities : Route("cities")
-    data object Settings : Route("settings")
+private object Route {
+    const val SPLASH = "splash"
+    const val WELCOME = "welcome"
+    const val HOME = "main"
+    const val FORECAST = "forecast"
+    const val AIR_QUALITY = "air_quality"
+    const val LAUNDRY = "laundry"
+    const val TRIPS = "trip"
+    const val CITIES = "cities"
+    const val SETTINGS = "settings"
 }
 
-data class BottomNavItem(val route: String, val label: String, val icon: ImageVector)
-
-val bottomNavItems = listOf(
-    BottomNavItem(Route.Main.route, "Home", Icons.Outlined.Home),
-    BottomNavItem(Route.Forecast.route, "Forecast", Icons.Outlined.CalendarMonth),
-    BottomNavItem(Route.AirQuality.route, "Air", Icons.Outlined.Air),
-    BottomNavItem(Route.Laundry.route, "Laundry", Icons.Outlined.LocalLaundryService),
-    BottomNavItem(Route.Trip.route, "Trips", Icons.Outlined.Luggage),
-)
+private enum class Tab(val route: String, val label: String, val icon: ImageVector) {
+    HOME(Route.HOME, "Home", Icons.Rounded.Home),
+    FORECAST(Route.FORECAST, "Forecast", Icons.Rounded.CalendarMonth),
+    AIR_QUALITY(Route.AIR_QUALITY, "Air", Icons.Rounded.Air),
+    LAUNDRY(Route.LAUNDRY, "Laundry", Icons.Rounded.LocalLaundryService),
+    TRIPS(Route.TRIPS, "Trips", Icons.Rounded.Luggage)
+}
 
 @Composable
-fun SkywiseNavApp(viewModel: HomeViewModel) {
+fun SkywiseNavApp(homeViewModel: HomeViewModel) {
     val navController = rememberNavController()
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val savedCities by viewModel.savedCities.collectAsStateWithLifecycle()
-    val trips by viewModel.trips.collectAsStateWithLifecycle()
-    val backStack by navController.currentBackStackEntryAsState()
-    val currentRoute = backStack?.destination?.route
-    val showBottomBar = currentRoute in bottomNavItems.map { it.route }
-    val useRail = LocalConfiguration.current.screenWidthDp >= 840
+    val currentEntry by navController.currentBackStackEntryAsState()
+    val currentTab = Tab.entries.find { it.route == currentEntry?.destination?.route }
+    val usesRail = windowWidth() != WindowWidth.COMPACT
 
     Scaffold(
+        modifier = Modifier.background(SkywiseTheme.extraColors.backgroundGradient),
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
-            if (showBottomBar && !useRail) {
-                NavigationBar {
-                    bottomNavItems.forEach { item ->
-                        val selected = backStack?.destination?.hierarchy?.any { it.route == item.route } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { navController.navigate(item.route) { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label) }
-                        )
-                    }
-                }
-            }
+            if (currentTab != null && !usesRail) TabBar(currentTab, navController::navigateToTab)
         }
     ) { padding ->
-        Row(Modifier.fillMaxSize().padding(padding)) {
-            if (showBottomBar && useRail) {
-                NavigationRail {
-                    bottomNavItems.forEach { item ->
-                        val selected = backStack?.destination?.hierarchy?.any { it.route == item.route } == true
-                        NavigationRailItem(
-                            selected = selected,
-                            onClick = { navController.navigate(item.route) { popUpTo(navController.graph.findStartDestination().id) { saveState = true }; launchSingleTop = true; restoreState = true } },
-                            icon = { Icon(item.icon, contentDescription = item.label) },
-                            label = { Text(item.label) }
-                        )
-                    }
-                }
-            }
+        Row(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) {
+            if (currentTab != null && usesRail) TabRail(currentTab, navController::navigateToTab)
             NavHost(
                 navController = navController,
-                startDestination = Route.Splash.route,
-                modifier = Modifier.weight(1f)
+                startDestination = Route.SPLASH,
+                modifier = Modifier.weight(1f),
+                enterTransition = { fadeIn() },
+                exitTransition = { fadeOut() }
             ) {
-                composable(Route.Splash.route) {
-                    SplashScreen(onFinished = { navController.navigate(Route.Welcome.route) { popUpTo(Route.Splash.route) { inclusive = true } } })
-                }
-                composable(Route.Welcome.route) {
-                    WelcomeScreen(onGetStarted = { navController.navigate(Route.Main.route) { popUpTo(Route.Welcome.route) { inclusive = true } } })
-                }
-                composable(Route.Main.route) {
-                    HomeScreen(
-                        viewModel = viewModel,
-                        onOpenForecast = { navController.navigate(Route.Forecast.route) },
-                        onOpenAirQuality = { navController.navigate(Route.AirQuality.route) },
-                        onOpenCities = { navController.navigate(Route.Cities.route) },
-                        onOpenSettings = { navController.navigate(Route.Settings.route) }
-                    )
-                }
-                composable(Route.Forecast.route) {
-                    ForecastScreen(
-                        weather = state.weather,
-                        settings = state.settings,
-                        isLoading = state.isLoading,
-                        error = state.error,
-                        onRetry = { viewModel.onIntent(HomeIntent.Refresh) }
-                    )
-                }
-                composable(Route.AirQuality.route) {
-                    AirQualityScreen(
-                        city = state.city,
-                        airQuality = state.weather?.airQuality,
-                        isLoading = state.isLoading
-                    )
-                }
-                composable(Route.Laundry.route) {
-                    LaundryScreen(
-                        weather = state.weather,
-                        settings = state.settings,
-                        loadingMessage = state.error
-                    )
-                }
-                composable(Route.Trip.route) {
-                    TripPlannerScreen(
-                        trips = trips,
-                        settings = state.settings,
-                        onSaveTrip = viewModel::addTrip,
-                        onDeleteTrip = viewModel::deleteTrip,
-                        onSearchCities = viewModel::searchCities,
-                        onDestinationWeather = viewModel::getDestinationWeather
-                    )
-                }
-                composable(Route.Cities.route) {
-                    CitiesScreen(
-                        savedCities = savedCities,
-                        selectedCityKey = state.city?.key,
-                        onSearch = viewModel::searchCities,
-                        onSelect = { city ->
-                            viewModel.onIntent(HomeIntent.SelectCity(city))
-                        },
-                        onSave = viewModel::saveCity,
-                        onDelete = viewModel::deleteCity,
-                        onBack = { navController.popBackStack() }
-                    )
-                }
-                composable(Route.Settings.route) {
-                    SettingsScreen(
-                        settings = state.settings,
-                        locationPermissionDenied = state.locationPermissionDenied,
-                        onTempUnit = viewModel::setTempUnit,
-                        onWindUnit = viewModel::setWindUnit,
-                        onTheme = viewModel::setTheme,
-                        onAutoLocation = viewModel::setAutoLocation,
-                        onBack = { navController.popBackStack() },
-                        onOpenCities = { navController.navigate(Route.Cities.route) }
-                    )
-                }
+                onboarding(navController)
+                weatherScreens(navController, homeViewModel)
+                composable(Route.TRIPS) { TripsDestination() }
+                composable(Route.CITIES) { CitiesDestination(navController) }
+                composable(Route.SETTINGS) { SettingsDestination(navController) }
             }
         }
     }
+}
+
+private fun NavGraphBuilder.onboarding(navController: NavHostController) {
+    composable(Route.SPLASH) {
+        SplashScreen(onFinished = { navController.replace(Route.SPLASH, Route.WELCOME) })
+    }
+    composable(Route.WELCOME) {
+        WelcomeScreen(onGetStarted = { navController.replace(Route.WELCOME, Route.HOME) })
+    }
+}
+
+/** The screens that show the weather of the current city, all fed by one [HomeViewModel]. */
+private fun NavGraphBuilder.weatherScreens(navController: NavHostController, viewModel: HomeViewModel) {
+    val onRetry = { viewModel.onIntent(HomeIntent.Refresh) }
+
+    composable(Route.HOME) {
+        HomeScreen(
+            viewModel = viewModel,
+            onOpenForecast = { navController.navigateToTab(Tab.FORECAST) },
+            onOpenAirQuality = { navController.navigateToTab(Tab.AIR_QUALITY) },
+            onOpenCities = { navController.navigateOnce(Route.CITIES) },
+            onOpenSettings = { navController.navigateOnce(Route.SETTINGS) }
+        )
+    }
+    composable(Route.FORECAST) {
+        val state by viewModel.collectFreshState()
+        ForecastScreen(state.weather, state.settings, state.isLoading, state.isOffline, state.error, onRetry)
+    }
+    composable(Route.AIR_QUALITY) {
+        val state by viewModel.collectFreshState()
+        AirQualityScreen(state.weather, state.isLoading, state.isOffline, state.error, onRetry)
+    }
+    composable(Route.LAUNDRY) {
+        val state by viewModel.collectFreshState()
+        LaundryScreen(state.weather, state.settings, state.isLoading, state.isOffline, state.error, onRetry)
+    }
+}
+
+/** Also loads the weather when it is missing or old, since Home may not have been opened first. */
+@Composable
+private fun HomeViewModel.collectFreshState(): State<HomeUiState> {
+    LaunchedEffect(this) { onIntent(HomeIntent.ScreenShown) }
+    return uiState.collectAsStateWithLifecycle()
+}
+
+@Composable
+private fun TripsDestination(viewModel: TripPlannerViewModel = koinViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    TripPlannerScreen(state, viewModel::onIntent, viewModel::searchCities)
+}
+
+@Composable
+private fun CitiesDestination(navController: NavHostController, viewModel: CitiesViewModel = koinViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    CitiesScreen(state, viewModel::onIntent, viewModel::searchCities, onBack = { navController.popBackStack() })
+}
+
+@Composable
+private fun SettingsDestination(navController: NavHostController, viewModel: SettingsViewModel = koinViewModel()) {
+    val settings by viewModel.uiState.collectAsStateWithLifecycle()
+    SettingsScreen(
+        settings = settings,
+        onIntent = viewModel::onIntent,
+        onOpenCities = { navController.navigateOnce(Route.CITIES) },
+        onBack = { navController.popBackStack() }
+    )
+}
+
+@Composable
+private fun TabBar(currentTab: Tab, onSelect: (Tab) -> Unit) {
+    NavigationBar {
+        Tab.entries.forEach { tab ->
+            NavigationBarItem(
+                selected = tab == currentTab,
+                onClick = { onSelect(tab) },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(tab.label, maxLines = 1) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun TabRail(currentTab: Tab, onSelect: (Tab) -> Unit) {
+    NavigationRail(containerColor = Color.Transparent) {
+        Tab.entries.forEach { tab ->
+            NavigationRailItem(
+                selected = tab == currentTab,
+                onClick = { onSelect(tab) },
+                icon = { Icon(tab.icon, contentDescription = null) },
+                label = { Text(tab.label, maxLines = 1) }
+            )
+        }
+    }
+}
+
+/** Keeps only Home below the open tab, so Back returns to Home and then leaves the app. */
+private fun NavHostController.navigateToTab(tab: Tab) {
+    navigate(tab.route) {
+        popUpTo(Route.HOME) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+private fun NavHostController.navigateOnce(route: String) {
+    navigate(route) { launchSingleTop = true }
+}
+
+private fun NavHostController.replace(current: String, next: String) {
+    navigate(next) { popUpTo(current) { inclusive = true } }
 }

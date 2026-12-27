@@ -31,22 +31,24 @@ data class CurrentDto(
 @Serializable
 data class HourlyDto(
     val time: List<String> = emptyList(),
-    @SerialName("temperature_2m") val temperature2m: List<Double> = emptyList(),
-    @SerialName("weather_code") val weatherCode: List<Int> = emptyList(),
-    @SerialName("precipitation_probability") val precipitationProbability: List<Int> = emptyList(),
-    @SerialName("wind_speed_10m") val windSpeed10m: List<Double> = emptyList(),
-    @SerialName("is_day") val isDay: List<Int> = emptyList()
+    @SerialName("temperature_2m") val temperature2m: List<Double?> = emptyList(),
+    @SerialName("weather_code") val weatherCode: List<Int?> = emptyList(),
+    @SerialName("precipitation_probability") val precipitationProbability: List<Int?> = emptyList(),
+    @SerialName("wind_speed_10m") val windSpeed10m: List<Double?> = emptyList(),
+    @SerialName("is_day") val isDay: List<Int?> = emptyList(),
+    @SerialName("relative_humidity_2m") val relativeHumidity2m: List<Int?> = emptyList(),
+    @SerialName("cloud_cover") val cloudCover: List<Int?> = emptyList()
 )
 
 @Serializable
 data class DailyDto(
     val time: List<String> = emptyList(),
-    @SerialName("weather_code") val weatherCode: List<Int> = emptyList(),
-    @SerialName("temperature_2m_max") val temperatureMax: List<Double> = emptyList(),
-    @SerialName("temperature_2m_min") val temperatureMin: List<Double> = emptyList(),
-    @SerialName("sunrise") val sunrise: List<String> = emptyList(),
-    @SerialName("sunset") val sunset: List<String> = emptyList(),
-    @SerialName("uv_index_max") val uvIndexMax: List<Double> = emptyList(),
-    @SerialName("precipitation_probability_max") val precipitationProbabilityMax: List<Int> = emptyList(),
-    @SerialName("wind_speed_10m_max") val windSpeedMax: List<Double> = emptyList()
+    @SerialName("weather_code") val weatherCode: List<Int?> = emptyList(),
+    @SerialName("temperature_2m_max") val temperatureMax: List<Double?> = emptyList(),
+    @SerialName("temperature_2m_min") val temperatureMin: List<Double?> = emptyList(),
+    @SerialName("sunrise") val sunrise: List<String?> = emptyList(),
+    @SerialName("sunset") val sunset: List<String?> = emptyList(),
+    @SerialName("uv_index_max") val uvIndexMax: List<Double?> = emptyList(),
+    @SerialName("precipitation_probability_max") val precipitationProbabilityMax: List<Int?> = emptyList(),
+    @SerialName("wind_speed_10m_max") val windSpeedMax: List<Double?> = emptyList()
 )

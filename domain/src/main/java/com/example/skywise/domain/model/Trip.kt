@@ -8,11 +8,3 @@ data class Trip(
     val endDate: String,
     val notes: String? = null
 )
-
-data class LaundryRecommendation(
-    val status: String,
-    val score: Int,
-    val dryingHours: String,
-    val bestWindow: String,
-    val reasons: List<String>
-)

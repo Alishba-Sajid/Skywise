@@ -7,7 +7,7 @@ import org.koin.dsl.module
 val databaseModule = module {
     single {
         Room.databaseBuilder(androidContext(), SkywiseDatabase::class.java, "skywise.db")
-            .fallbackToDestructiveMigration(dropAllTables = true)
+            .addMigrations(MIGRATION_1_2)
             .build()
     }
     single { get<SkywiseDatabase>().cityDao() }

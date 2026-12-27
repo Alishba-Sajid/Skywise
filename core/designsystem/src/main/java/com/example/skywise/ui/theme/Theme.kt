@@ -1,40 +1,34 @@
 package com.example.skywise.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 
 data class SkywiseExtraColors(
     val backgroundGradient: Brush,
     val heroGradient: Brush,
-    val heroOnText: Color,
-    val heroAccent: Color,
-    val cardBackground: Color,
-    val chipBackground: Color,
-    val isDark: Boolean
+    val heroOnText: Color
 )
 
-val LocalSkywiseExtraColors = staticCompositionLocalOf {
-    SkywiseExtraColors(
-        backgroundGradient = Brush.verticalGradient(listOf(LightBackgroundStart, LightBackgroundEnd, LightBackgroundStart)),
-        heroGradient = Brush.verticalGradient(listOf(LightHeroGradientStart, LightHeroGradientEnd)),
-        heroOnText = Color.White,
-        heroAccent = Color(0xFFFDE047),
-        cardBackground = LightSurface,
-        chipBackground = LightSurfaceVariant,
-        isDark = false
-    )
-}
+private val DarkExtraColors = SkywiseExtraColors(
+    backgroundGradient = Brush.verticalGradient(listOf(DarkBackgroundStart, DarkBackgroundEnd, DarkBackgroundStart)),
+    heroGradient = Brush.linearGradient(listOf(DarkHeroGradientStart, DarkHeroGradientEnd)),
+    heroOnText = DarkOnSurface
+)
+
+private val LightExtraColors = SkywiseExtraColors(
+    backgroundGradient = Brush.verticalGradient(listOf(LightBackgroundStart, LightBackgroundEnd, LightBackgroundStart)),
+    heroGradient = Brush.linearGradient(listOf(LightHeroGradientStart, LightHeroGradientEnd)),
+    heroOnText = Color.White
+)
+
+private val LocalSkywiseExtraColors = staticCompositionLocalOf { LightExtraColors }
 
 object SkywiseTheme {
     val extraColors: SkywiseExtraColors
@@ -54,7 +48,15 @@ private val DarkColorScheme = darkColorScheme(
     onSurface = DarkOnSurface,
     surfaceVariant = DarkSurfaceVariant,
     onSurfaceVariant = DarkOnSurfaceVariant,
+    surfaceContainerLowest = DarkSurface,
+    surfaceContainerLow = DarkSurfaceContainer,
+    surfaceContainer = DarkSurfaceContainer,
+    surfaceContainerHigh = DarkSurfaceContainer,
+    surfaceContainerHighest = DarkSurfaceVariant,
+    secondaryContainer = DarkSelected,
+    onSecondaryContainer = DarkOnSurface,
     outline = DarkOutline,
+    outlineVariant = DarkOutline,
     error = Danger
 )
 
@@ -70,50 +72,27 @@ private val LightColorScheme = lightColorScheme(
     onSurface = LightOnSurface,
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceVariant,
+    surfaceContainerLowest = LightSurface,
+    surfaceContainerLow = LightSurfaceContainer,
+    surfaceContainer = LightSurfaceContainer,
+    surfaceContainerHigh = LightSurfaceContainer,
+    surfaceContainerHighest = LightSurfaceVariant,
+    secondaryContainer = LightSelected,
+    onSecondaryContainer = LightOnSurface,
     outline = LightOutline,
+    outlineVariant = LightOutline,
     error = Danger
 )
 
 @Composable
 fun SkywiseTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
-    val extraColors = if (darkTheme) {
-        SkywiseExtraColors(
-            backgroundGradient = Brush.verticalGradient(listOf(DarkBackgroundStart, DarkBackgroundEnd, DarkBackgroundStart)),
-            heroGradient = Brush.verticalGradient(listOf(DarkHeroGradientStart, DarkHeroGradientEnd)),
-            heroOnText = Color(0xFFF8FAFC),
-            heroAccent = DarkPrimary,
-            cardBackground = DarkSurface,
-            chipBackground = DarkSurfaceVariant,
-            isDark = true
-        )
-    } else {
-        SkywiseExtraColors(
-            backgroundGradient = Brush.verticalGradient(listOf(LightBackgroundStart, LightBackgroundEnd, LightBackgroundStart)),
-            heroGradient = Brush.verticalGradient(listOf(LightHeroGradientStart, LightHeroGradientEnd)),
-            heroOnText = Color.White,
-            heroAccent = Color(0xFFFDE047),
-            cardBackground = LightSurface,
-            chipBackground = LightSurfaceVariant,
-            isDark = false
-        )
-    }
-
+    val extraColors = if (darkTheme) DarkExtraColors else LightExtraColors
     CompositionLocalProvider(LocalSkywiseExtraColors provides extraColors) {
         MaterialTheme(
-            colorScheme = colorScheme,
+            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
             typography = Typography,
             content = content
         )

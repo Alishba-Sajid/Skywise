@@ -11,5 +11,6 @@ class SettingsRepositoryImpl(private val store: SettingsDataStore) : SettingsRep
     override suspend fun updateWindSpeedUnit(unit: WindSpeedUnit) { store.setWindSpeedUnit(unit) }
     override suspend fun updateThemeMode(mode: ThemeMode) { store.setThemeMode(mode) }
     override suspend fun updateAutoLocation(enabled: Boolean) { store.setAutoLocation(enabled) }
-    override suspend fun setSelectedCity(city: City?) { store.setSelectedCity(city) }
+    override suspend fun setDefaultCity(city: City) { store.setDefaultCity(city) }
+    override suspend fun setLastDetectedCity(city: City) { store.setLastDetectedCity(city) }
 }

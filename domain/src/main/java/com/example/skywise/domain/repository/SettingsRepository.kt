@@ -13,5 +13,6 @@ interface SettingsRepository {
     suspend fun updateWindSpeedUnit(unit: WindSpeedUnit)
     suspend fun updateThemeMode(mode: ThemeMode)
     suspend fun updateAutoLocation(enabled: Boolean)
-    suspend fun setSelectedCity(city: City?)
+    suspend fun setDefaultCity(city: City)
+    suspend fun setLastDetectedCity(city: City)
 }

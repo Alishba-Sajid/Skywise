@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sun and cloud silhouette for themed icons on Android 13 and later. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M56,44a12,12 0,1 1,20.5 8.5a14,14 0,0 0,-20.5 -8.5z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M41,74a11,11 0,0 1,-1.5 -21.9a14,14 0,0 1,27 1.9a10,10 0,0 1,0.5 20z" />
+</vector>

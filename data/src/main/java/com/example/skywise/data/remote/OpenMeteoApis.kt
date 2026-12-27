@@ -12,12 +12,10 @@ interface OpenMeteoForecastApi {
         @Query("latitude") latitude: Double,
         @Query("longitude") longitude: Double,
         @Query("current") current: String = "temperature_2m,apparent_temperature,relative_humidity_2m,is_day,weather_code,wind_speed_10m,precipitation_probability,uv_index",
-        @Query("hourly") hourly: String = "temperature_2m,weather_code,precipitation_probability,wind_speed_10m,is_day",
+        @Query("hourly") hourly: String = "temperature_2m,weather_code,precipitation_probability,wind_speed_10m,is_day,relative_humidity_2m,cloud_cover",
         @Query("daily") daily: String = "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_probability_max,wind_speed_10m_max",
         @Query("timezone") timezone: String = "auto",
-        @Query("forecast_days") forecastDays: Int = 7,
-        @Query("temperature_unit") temperatureUnit: String = "celsius",
-        @Query("wind_speed_unit") windSpeedUnit: String = "kmh"
+        @Query("forecast_days") forecastDays: Int = 7
     ): ForecastResponse
 }
 

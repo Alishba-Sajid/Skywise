@@ -1,96 +1,181 @@
 package com.example.skywise.feature.forecast
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.skywise.core.common.*
+import com.example.skywise.core.common.formatDegrees
+import com.example.skywise.core.common.formatFetchedTime
+import com.example.skywise.core.common.formatWind
+import com.example.skywise.core.common.hourLabel
+import com.example.skywise.core.common.shortDate
+import com.example.skywise.core.common.shortDay
+import com.example.skywise.core.common.timeLabel
+import com.example.skywise.core.common.uvLevel
+import com.example.skywise.core.common.weatherDescription
+import com.example.skywise.domain.model.DailyForecast
 import com.example.skywise.domain.model.WeatherBundle
 import com.example.skywise.domain.model.WeatherSettings
-import com.example.skywise.ui.components.*
-import com.example.skywise.ui.theme.SkywiseTheme
+import com.example.skywise.ui.components.DailyRow
+import com.example.skywise.ui.components.ErrorBox
+import com.example.skywise.ui.components.HourlyItem
+import com.example.skywise.ui.components.LoadingBox
+import com.example.skywise.ui.components.SectionHeader
+import com.example.skywise.ui.components.SkyCard
+import com.example.skywise.ui.components.SkyScreen
+import com.example.skywise.ui.components.StatusBanner
+import com.example.skywise.ui.theme.Dimens
+
+private const val HOURS_SHOWN = 24
 
 @Composable
 fun ForecastScreen(
     weather: WeatherBundle?,
     settings: WeatherSettings,
     isLoading: Boolean,
+    isOffline: Boolean,
     error: String?,
     onRetry: () -> Unit
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(SkywiseTheme.extraColors.backgroundGradient)
-            .padding(16.dp)
-    ) {
-        Text("Forecast", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
-        weather?.city?.displayName?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)) }
-        Spacer(Modifier.height(12.dp))
+    SkyScreen(title = "Forecast", subtitle = weather?.city?.shortName) {
         when {
-            isLoading && weather == null -> LoadingBox()
-            weather == null -> ErrorBox(error ?: "Forecast unavailable.", onRetry)
-            else -> ForecastContent(weather, settings)
+            weather != null -> ForecastContent(weather, settings, isOffline)
+            isLoading -> LoadingBox()
+            else -> ErrorBox(error ?: "Choose a city on Home to see its forecast.", onRetry)
         }
     }
 }
 
 @Composable
-private fun ForecastContent(bundle: WeatherBundle, settings: WeatherSettings) {
-    val wide = LocalConfiguration.current.screenWidthDp >= 700
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
-        item {
-            SectionHeader("Next 24 Hours")
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 8.dp)) {
-                items(bundle.hourly.take(24)) { h ->
-                    SkyCard(modifier = Modifier.width(110.dp)) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                            Text(h.time.hourLabel(), style = MaterialTheme.typography.labelLarge)
-                            Spacer(Modifier.height(6.dp))
-                            Text(weatherEmoji(h.weatherCode, h.isDay), style = MaterialTheme.typography.headlineMedium)
-                            Spacer(Modifier.height(6.dp))
-                            Text(h.temperature.formatTemp(settings.temperatureUnit), fontWeight = FontWeight.Bold)
-                            Spacer(Modifier.height(4.dp))
-                            Text("💧 ${h.precipitationProbability ?: 0}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                            h.windSpeed?.let { Text(it.formatWind(settings.windSpeedUnit), style = MaterialTheme.typography.labelSmall) }
-                        }
-                    }
+private fun ForecastContent(weather: WeatherBundle, settings: WeatherSettings, isOffline: Boolean) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(Dimens.SectionSpacing),
+        contentPadding = PaddingValues(
+            start = Dimens.ScreenPadding,
+            end = Dimens.ScreenPadding,
+            bottom = Dimens.SectionSpacing
+        )
+    ) {
+        if (isOffline) {
+            item { StatusBanner("Showing saved weather from ${weather.fetchedAt.formatFetchedTime()}.") }
+        }
+        item { Insights(ForecastInsights.describe(weather.daily, settings)) }
+        item { HourlyForecast(weather, settings) }
+        item { DailyForecast(weather.daily, settings) }
+    }
+}
+
+@Composable
+private fun Insights(sentences: List<String>) {
+    SkyCard {
+        Text("What to expect", style = MaterialTheme.typography.titleMedium)
+        sentences.forEach {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun HourlyForecast(weather: WeatherBundle, settings: WeatherSettings) {
+    Column {
+        SectionHeader("Next 24 hours")
+        SkyCard {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                items(weather.hourly.take(HOURS_SHOWN), key = { it.time }) { hour ->
+                    HourlyItem(
+                        time = hour.time.hourLabel(),
+                        weatherCode = hour.weatherCode,
+                        isDay = hour.isDay,
+                        temperature = hour.temperature.formatDegrees(settings.temperatureUnit),
+                        rainChance = hour.precipitationProbability,
+                        wind = hour.windSpeed?.formatWind(settings.windSpeedUnit)
+                    )
                 }
             }
         }
-        item { SectionHeader("7-Day Forecast") }
-        items(bundle.daily.take(7)) { d ->
-            SkyCard {
-                if (wide) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(d.date.dayLabel(), fontWeight = FontWeight.SemiBold)
-                            Text("${d.precipitationProbability ?: 0}% rain | ${d.windSpeed?.formatWind(settings.windSpeedUnit) ?: "--"}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text(weatherEmoji(d.weatherCode), style = MaterialTheme.typography.headlineMedium)
-                        Spacer(Modifier.width(16.dp))
-                        Text("${d.minTemp.formatTemp(settings.temperatureUnit)} / ${d.maxTemp.formatTemp(settings.temperatureUnit)}", fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun DailyForecast(daily: List<DailyForecast>, settings: WeatherSettings) {
+    if (daily.isEmpty()) return
+    val weekRange = daily.minOf { it.minTemp }..daily.maxOf { it.maxTemp }
+    var openDate by rememberSaveable { mutableStateOf<String?>(null) }
+    Column {
+        SectionHeader("Next 7 days")
+        SkyCard {
+            Text(
+                text = "Tap a day for details.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            daily.forEachIndexed { index, day ->
+                val isOpen = openDate == day.date
+                Column(
+                    Modifier.clickable(onClickLabel = if (isOpen) "Hide details" else "Show details") {
+                        openDate = if (isOpen) null else day.date
                     }
-                } else {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(d.date.dayLabel(), fontWeight = FontWeight.SemiBold)
-                            Text("${d.precipitationProbability ?: 0}% rain | ${d.windSpeed?.formatWind(settings.windSpeedUnit) ?: "--"}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text(weatherEmoji(d.weatherCode), style = MaterialTheme.typography.headlineMedium)
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text("${d.minTemp.formatTemp(settings.temperatureUnit)} / ${d.maxTemp.formatTemp(settings.temperatureUnit)}", fontWeight = FontWeight.Bold)
+                ) {
+                    DailyRow(
+                        day = if (index == 0) "Today" else day.date.shortDay(),
+                        date = day.date.shortDate(),
+                        weatherCode = day.weatherCode,
+                        rainChance = day.precipitationProbability,
+                        minLabel = day.minTemp.formatDegrees(settings.temperatureUnit),
+                        maxLabel = day.maxTemp.formatDegrees(settings.temperatureUnit),
+                        range = day.minTemp..day.maxTemp,
+                        weekRange = weekRange
+                    )
+                    AnimatedVisibility(isOpen) { DayDetails(day, settings) }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DayDetails(day: DailyForecast, settings: WeatherSettings) {
+    Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        DetailRow("Conditions", weatherDescription(day.weatherCode))
+        day.windSpeed?.let { DetailRow("Wind up to", it.formatWind(settings.windSpeedUnit)) }
+        day.uvIndexMax?.let { DetailRow("Highest UV", "${"%.0f".format(it)}, ${uvLevel(it).lowercase()}") }
+        day.sunrise?.let { DetailRow("Sunrise", it.timeLabel()) }
+        day.sunset?.let { DetailRow("Sunset", it.timeLabel()) }
+    }
+}
+
+@Composable
+private fun DetailRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f)
+        )
+        Text(value, style = MaterialTheme.typography.bodyMedium)
     }
 }

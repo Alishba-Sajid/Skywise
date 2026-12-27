@@ -9,5 +9,7 @@ data class HourlyForecast(
     val weatherCode: Int,
     val precipitationProbability: Int?,
     val windSpeed: Double?,
-    val isDay: Boolean
+    val isDay: Boolean,
+    val humidity: Int? = null,
+    val cloudCover: Int? = null
 )

@@ -1,84 +1,88 @@
 package com.example.skywise.feature.welcome
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Air
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.LocalLaundryService
+import androidx.compose.material.icons.rounded.Luggage
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.skywise.ui.components.SkyCard
-import com.example.skywise.ui.theme.SkywiseTheme
+import com.example.skywise.ui.components.SkywiseLogo
 
 @Composable
 fun WelcomeScreen(onGetStarted: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(SkywiseTheme.extraColors.backgroundGradient)
-            .padding(24.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 560.dp)
-                .align(Alignment.Center)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text("🌤️", fontSize = 96.sp)
-            Spacer(Modifier.height(20.dp))
-            Text(
-                text = "Skywise",
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = "Your smart weather companion for daily planning.",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(24.dp))
-            SkyCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FeatureLine("📍", "Automatic location-based weather")
-                    FeatureLine("🕒", "Hourly & 7-day forecasts")
-                    FeatureLine("🌬️", "Air quality and health guidance")
-                    FeatureLine("👕", "Laundry drying recommendations")
-                    FeatureLine("🧳", "Weather-aware trip planning")
-                }
-            }
-            Spacer(Modifier.height(28.dp))
-            Button(
-                onClick = onGetStarted,
-                modifier = Modifier.fillMaxWidth().height(54.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                shape = RoundedCornerShape(16.dp)
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val logoSize = if (maxWidth > maxHeight) {
+            minOf(maxHeight * 0.75f, 360.dp)
+        } else {
+            minOf(maxWidth * 0.7f, maxHeight * 0.36f)
+        }
+        if (maxWidth > maxHeight) {
+            Row(
+                modifier = Modifier.padding(24.dp),
+                horizontalArrangement = Arrangement.spacedBy(48.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Get Started", fontWeight = FontWeight.Bold)
+                SkywiseLogo(Modifier.size(logoSize))
+                Introduction(onGetStarted, Modifier.widthIn(max = 420.dp).verticalScroll(rememberScrollState()))
+            }
+        } else {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                SkywiseLogo(Modifier.size(logoSize))
+                Introduction(onGetStarted, Modifier.widthIn(max = 420.dp))
             }
         }
     }
 }
 
 @Composable
-private fun FeatureLine(icon: String, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(icon, fontSize = 18.sp)
-        Spacer(Modifier.width(12.dp))
-        Text(text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+private fun Introduction(onGetStarted: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Skywise", style = MaterialTheme.typography.displaySmall)
+        Text(
+            text = "See the weather where you are, and know what it means for your day.",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Feature(Icons.Rounded.CalendarMonth, "Hourly and 7-day forecasts")
+        Feature(Icons.Rounded.Air, "Air quality with health guidance")
+        Feature(Icons.Rounded.LocalLaundryService, "The best time to dry laundry")
+        Feature(Icons.Rounded.Luggage, "Weather for your trips")
+        Box(Modifier.padding(top = 12.dp)) {
+            Button(onClick = onGetStarted, modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp)) {
+                Text("Get Started", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Feature(icon: ImageVector, text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(text, style = MaterialTheme.typography.bodyLarge)
     }
 }
