@@ -22,7 +22,7 @@ import com.example.skywise.feature.cities.CitiesScreen
 import com.example.skywise.feature.forecast.ForecastScreen
 import com.example.skywise.feature.home.HomeIntent
 import com.example.skywise.feature.home.HomeScreen
-import com.example.skywise.feature.home.MainViewModel
+import com.example.skywise.feature.home.HomeViewModel
 import com.example.skywise.feature.laundry.LaundryScreen
 import com.example.skywise.feature.settings.SettingsScreen
 import com.example.skywise.feature.splash.SplashScreen
@@ -52,7 +52,7 @@ val bottomNavItems = listOf(
 )
 
 @Composable
-fun SkywiseNavApp(viewModel: MainViewModel) {
+fun SkywiseNavApp(viewModel: HomeViewModel) {
     val navController = rememberNavController()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val savedCities by viewModel.savedCities.collectAsStateWithLifecycle()
@@ -151,7 +151,9 @@ fun SkywiseNavApp(viewModel: MainViewModel) {
                         savedCities = savedCities,
                         selectedCityKey = state.city?.key,
                         onSearch = viewModel::searchCities,
-                        onSelect = viewModel::selectCity,
+                        onSelect = { city ->
+                            viewModel.onIntent(HomeIntent.SelectCity(city))
+                        },
                         onSave = viewModel::saveCity,
                         onDelete = viewModel::deleteCity,
                         onBack = { navController.popBackStack() }

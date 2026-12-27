@@ -1,5 +1,6 @@
 package com.example.skywise.feature.forecast
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -15,6 +16,7 @@ import com.example.skywise.core.common.*
 import com.example.skywise.domain.model.WeatherBundle
 import com.example.skywise.domain.model.WeatherSettings
 import com.example.skywise.ui.components.*
+import com.example.skywise.ui.theme.SkywiseTheme
 
 @Composable
 fun ForecastScreen(
@@ -24,9 +26,14 @@ fun ForecastScreen(
     error: String?,
     onRetry: () -> Unit
 ) {
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Forecast", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        weather?.city?.displayName?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(SkywiseTheme.extraColors.backgroundGradient)
+            .padding(16.dp)
+    ) {
+        Text("Forecast", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+        weather?.city?.displayName?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)) }
         Spacer(Modifier.height(12.dp))
         when {
             isLoading && weather == null -> LoadingBox()
@@ -52,7 +59,7 @@ private fun ForecastContent(bundle: WeatherBundle, settings: WeatherSettings) {
                             Spacer(Modifier.height(6.dp))
                             Text(h.temperature.formatTemp(settings.temperatureUnit), fontWeight = FontWeight.Bold)
                             Spacer(Modifier.height(4.dp))
-                            Text("💧 ${h.precipitationProbability ?: 0}%", style = MaterialTheme.typography.labelSmall)
+                            Text("💧 ${h.precipitationProbability ?: 0}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             h.windSpeed?.let { Text(it.formatWind(settings.windSpeedUnit), style = MaterialTheme.typography.labelSmall) }
                         }
                     }
@@ -66,7 +73,7 @@ private fun ForecastContent(bundle: WeatherBundle, settings: WeatherSettings) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(d.date.dayLabel(), fontWeight = FontWeight.SemiBold)
-                            Text("${d.precipitationProbability ?: 0}% rain · ${d.windSpeed?.formatWind(settings.windSpeedUnit) ?: "--"}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${d.precipitationProbability ?: 0}% rain | ${d.windSpeed?.formatWind(settings.windSpeedUnit) ?: "--"}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(weatherEmoji(d.weatherCode), style = MaterialTheme.typography.headlineMedium)
                         Spacer(Modifier.width(16.dp))
@@ -76,7 +83,7 @@ private fun ForecastContent(bundle: WeatherBundle, settings: WeatherSettings) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(d.date.dayLabel(), fontWeight = FontWeight.SemiBold)
-                            Text("${d.precipitationProbability ?: 0}% rain · ${d.windSpeed?.formatWind(settings.windSpeedUnit) ?: "--"}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${d.precipitationProbability ?: 0}% rain | ${d.windSpeed?.formatWind(settings.windSpeedUnit) ?: "--"}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(weatherEmoji(d.weatherCode), style = MaterialTheme.typography.headlineMedium)
                     }

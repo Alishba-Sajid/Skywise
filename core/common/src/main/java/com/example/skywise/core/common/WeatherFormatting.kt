@@ -1,8 +1,10 @@
 package com.example.skywise.core.common
 
 import com.example.skywise.domain.model.*
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -28,7 +30,13 @@ fun String.timeLabel(): String = try {
     LocalDateTime.parse(this).format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
 } catch (_: Exception) {
     try {
-        // sometimes ISO time only
         this.substringAfter("T").take(5)
     } catch (_: Exception) { this }
+}
+
+fun Long.formatFetchedTime(): String = try {
+    LocalDateTime.ofInstant(Instant.ofEpochMilli(this), ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault()))
+} catch (_: Exception) {
+    ""
 }

@@ -5,11 +5,11 @@ import com.example.skywise.core.datastore.dataStoreModule
 import com.example.skywise.core.network.networkModule
 import com.example.skywise.data.di.dataModule
 import com.example.skywise.core.location.locationModule
-import com.example.skywise.feature.home.MainViewModel
+import com.example.skywise.feature.home.HomeViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val appModule = module {
     includes(networkModule, databaseModule, dataStoreModule, locationModule, dataModule)
-    viewModel { MainViewModel(get(), get(), get(), get(), get()) }
+    viewModel { HomeViewModel(get(), get(), get(), get(), get()) }
 }

@@ -1,5 +1,6 @@
 package com.example.skywise.feature.laundry
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,6 +15,7 @@ import com.example.skywise.domain.model.LaundryRecommendation
 import com.example.skywise.domain.model.WeatherBundle
 import com.example.skywise.domain.model.WeatherSettings
 import com.example.skywise.ui.components.*
+import com.example.skywise.ui.theme.SkywiseTheme
 
 @Composable
 fun LaundryScreen(
@@ -22,9 +24,14 @@ fun LaundryScreen(
     loadingMessage: String?
 ) {
     val wide = LocalConfiguration.current.screenWidthDp >= 700
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Laundry & Drying Predictor", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-        weather?.city?.displayName?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(SkywiseTheme.extraColors.backgroundGradient)
+            .padding(16.dp)
+    ) {
+        Text("Laundry & Drying Predictor", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+        weather?.city?.displayName?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)) }
         Spacer(Modifier.height(12.dp))
         if (weather == null) {
             LoadingBox(loadingMessage ?: "Waiting for weather data...")
@@ -57,7 +64,7 @@ fun LaundryScreen(
                     }
                     item { SectionHeader("Weather Factors") }
                     items(rec.reasons) { reason ->
-                        SkyCard { Text("• $reason", style = MaterialTheme.typography.bodyMedium) }
+                        SkyCard { Text("- $reason", style = MaterialTheme.typography.bodyMedium) }
                     }
                 }
             }

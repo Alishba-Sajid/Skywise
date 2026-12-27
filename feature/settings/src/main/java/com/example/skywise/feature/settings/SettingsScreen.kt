@@ -1,5 +1,6 @@
 package com.example.skywise.feature.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -7,11 +8,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.skywise.domain.model.*
 import com.example.skywise.ui.components.SkyCard
+import com.example.skywise.ui.theme.SkywiseTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,6 +30,7 @@ fun SettingsScreen(
 ) {
     val wide = LocalConfiguration.current.screenWidthDp >= 700
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text("Settings") },
@@ -34,7 +38,13 @@ fun SettingsScreen(
             )
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(SkywiseTheme.extraColors.backgroundGradient)
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter
+        ) {
             Column(
                 Modifier.fillMaxWidth().widthIn(max = 960.dp).padding(16.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(14.dp)

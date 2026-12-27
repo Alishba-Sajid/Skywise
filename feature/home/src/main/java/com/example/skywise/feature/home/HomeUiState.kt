@@ -7,6 +7,7 @@ import com.example.skywise.domain.model.WeatherSettings
 data class HomeUiState(
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
+    val isSettingsLoaded: Boolean = false,
     val settings: WeatherSettings = WeatherSettings(),
     val city: City? = null,
     val weather: WeatherBundle? = null,

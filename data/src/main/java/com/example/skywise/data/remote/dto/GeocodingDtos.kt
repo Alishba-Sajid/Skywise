@@ -1,4 +1,7 @@
-@file:OptIn(kotlinx.serialization.InternalSerializationApi::class, kotlinx.serialization.ExperimentalSerializationApi::class)
+@file:OptIn(
+    kotlinx.serialization.InternalSerializationApi::class,
+    kotlinx.serialization.ExperimentalSerializationApi::class
+)
 
 package com.example.skywise.data.remote.dto
 
@@ -17,6 +20,7 @@ data class GeocodingResultDto(
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
     val country: String? = null,
-    @SerialName("admin1") val admin1: String? = null,
+    @SerialName("admin1")
+    val admin1: String? = null,
     val timezone: String? = null
 )

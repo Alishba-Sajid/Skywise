@@ -13,7 +13,7 @@ object LaundryCalculator {
             val next = hourly.getOrNull(index + 2) ?: h
             val avgRain = listOfNotNull(h.precipitationProbability, next.precipitationProbability).average()
             val score = dryingScore(h.temperature, h.precipitationProbability ?: 0, h.windSpeed ?: 0.0, isDay = h.isDay)
-            Triple("${h.time.hourLabel()} – ${next.time.hourLabel()}", score, avgRain)
+            Triple("${h.time.hourLabel()} - ${next.time.hourLabel()}", score, avgRain)
         }
         val best = candidates.maxByOrNull { it.second }
         val current = hourly.firstOrNull()
@@ -31,10 +31,10 @@ object LaundryCalculator {
             else -> "Laundry not recommended"
         }
         val dryingHours = when {
-            score >= 78 -> "1 – 2 hours"
-            score >= 60 -> "2 – 3 hours"
-            score >= 42 -> "3 – 5 hours"
-            score >= 25 -> "5 – 8 hours"
+            score >= 78 -> "1 - 2 hours"
+            score >= 60 -> "2 - 3 hours"
+            score >= 42 -> "3 - 5 hours"
+            score >= 25 -> "5 - 8 hours"
             else -> "Over 8 hours / not suitable"
         }
         val reasons = mutableListOf<String>()

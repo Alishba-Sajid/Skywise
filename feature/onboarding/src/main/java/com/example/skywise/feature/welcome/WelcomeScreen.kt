@@ -9,26 +9,27 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.skywise.ui.theme.CloudWhite
-import com.example.skywise.ui.theme.Gold
-import com.example.skywise.ui.theme.Navy
-import com.example.skywise.ui.theme.Purple
+import com.example.skywise.ui.components.SkyCard
+import com.example.skywise.ui.theme.SkywiseTheme
 
 @Composable
 fun WelcomeScreen(onGetStarted: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Navy, Purple, Navy)))
+            .background(SkywiseTheme.extraColors.backgroundGradient)
             .padding(24.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().widthIn(max = 560.dp).align(Alignment.Center).verticalScroll(rememberScrollState()),
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 560.dp)
+                .align(Alignment.Center)
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -38,21 +39,18 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
                 text = "Skywise",
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = CloudWhite
+                color = MaterialTheme.colorScheme.onBackground
             )
             Spacer(Modifier.height(12.dp))
             Text(
                 text = "Your smart weather companion for daily planning.",
                 style = MaterialTheme.typography.titleMedium,
-                color = CloudWhite.copy(alpha = 0.9f),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(24.dp))
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.25f)),
-                shape = RoundedCornerShape(20.dp)
-            ) {
-                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SkyCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     FeatureLine("📍", "Automatic location-based weather")
                     FeatureLine("🕒", "Hourly & 7-day forecasts")
                     FeatureLine("🌬️", "Air quality and health guidance")
@@ -64,7 +62,10 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
             Button(
                 onClick = onGetStarted,
                 modifier = Modifier.fillMaxWidth().height(54.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Navy),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 Text("Get Started", fontWeight = FontWeight.Bold)
@@ -78,6 +79,6 @@ private fun FeatureLine(icon: String, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(icon, fontSize = 18.sp)
         Spacer(Modifier.width(12.dp))
-        Text(text, color = CloudWhite, style = MaterialTheme.typography.bodyMedium)
+        Text(text, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
     }
 }

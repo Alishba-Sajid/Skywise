@@ -1,5 +1,6 @@
 package com.example.skywise.feature.airquality
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -15,6 +16,7 @@ import com.example.skywise.core.common.aqiAdvice
 import com.example.skywise.domain.model.AirQuality
 import com.example.skywise.domain.model.City
 import com.example.skywise.ui.components.*
+import com.example.skywise.ui.theme.SkywiseTheme
 
 @Composable
 fun AirQualityScreen(
@@ -24,10 +26,15 @@ fun AirQualityScreen(
 ) {
     val wide = LocalConfiguration.current.screenWidthDp >= 700
     val columns = if (wide) 3 else 2
-    Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Air Quality", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(SkywiseTheme.extraColors.backgroundGradient)
+            .padding(16.dp)
+    ) {
+        Text("Air Quality", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(8.dp))
-        city?.displayName?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        city?.displayName?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)) }
         Spacer(Modifier.height(16.dp))
         when {
             isLoading && airQuality == null -> LoadingBox()
@@ -42,9 +49,9 @@ fun AirQualityScreen(
                 val pollutants = listOf(
                     "PM2.5" to airQuality.pm25,
                     "PM10" to airQuality.pm10,
-                    "O₃" to airQuality.ozone,
-                    "NO₂" to airQuality.nitrogenDioxide,
-                    "SO₂" to airQuality.sulphurDioxide,
+                    "O3" to airQuality.ozone,
+                    "NO2" to airQuality.nitrogenDioxide,
+                    "SO2" to airQuality.sulphurDioxide,
                     "CO" to airQuality.carbonMonoxide
                 )
                 LazyVerticalGrid(
@@ -63,7 +70,7 @@ fun AirQualityScreen(
                             Text(aqiAdvice(airQuality.category), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
-                    item(span = { GridItemSpan(columns) }) { SectionHeader("Pollutants (µg/m³)") }
+                    item(span = { GridItemSpan(columns) }) { SectionHeader("Pollutants (ug/m3)") }
                     items(pollutants) { (label, value) ->
                         SkyCard {
                             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)

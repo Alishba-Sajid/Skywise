@@ -2,12 +2,13 @@ package com.example.skywise.data.repository
 
 import android.content.Context
 import android.location.Geocoder
-import com.example.skywise.core.database.CityDao
-import com.example.skywise.core.database.SavedCityEntity
+import com.example.skywise.core.database.dao.CityDao
+import com.example.skywise.core.database.entity.SavedCityEntity
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.remote.OpenMeteoGeocodingApi
 import com.example.skywise.domain.model.City
 import com.example.skywise.domain.repository.CityRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -20,53 +21,93 @@ class CityRepositoryImpl(
     private val context: Context
 ) : CityRepository {
 
-    override suspend fun searchCities(query: String): Result<List<City>> = runCatching {
-        if (query.isBlank()) return@runCatching emptyList()
-        api.searchCities(name = query.trim()).results.map { it.toDomain() }
+    override suspend fun searchCities(query: String): Result<List<City>> {
+        return try {
+            if (query.isBlank()) {
+                return Result.success(emptyList())
+            }
+
+            val cities = api.searchCities(name = query.trim())
+                .results
+                .map { it.toDomain() }
+
+            Result.success(cities)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
-    override suspend fun reverseGeocode(latitude: Double, longitude: Double): Result<City?> = runCatching {
-        withContext(Dispatchers.IO) {
-            try {
-                val geocoder = Geocoder(context, Locale.getDefault())
-                @Suppress("DEPRECATION")
-                val list = geocoder.getFromLocation(latitude, longitude, 1)
-                val addr = list?.firstOrNull()
-                if (addr != null) {
-                    val name = addr.locality ?: addr.subAdminArea ?: addr.adminArea ?: "Current location"
+    override suspend fun reverseGeocode(
+        latitude: Double,
+        longitude: Double
+    ): Result<City?> {
+        return try {
+            val city = withContext(Dispatchers.IO) {
+                try {
+                    val geocoder = Geocoder(context, Locale.getDefault())
+
+                    @Suppress("DEPRECATION")
+                    val addresses = geocoder.getFromLocation(latitude, longitude, 1)
+
+                    val address = addresses?.firstOrNull()
+
+                    if (address != null) {
+                        val name = address.locality
+                            ?: address.subAdminArea
+                            ?: address.adminArea
+                            ?: "Current location"
+
+                        City(
+                            name = name,
+                            country = address.countryName.orEmpty(),
+                            admin1 = address.adminArea,
+                            latitude = latitude,
+                            longitude = longitude,
+                            timezone = null,
+                            isCurrentLocation = true
+                        )
+                    } else {
+                        null
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
                     City(
-                        name = name,
-                        country = addr.countryName.orEmpty(),
-                        admin1 = addr.adminArea,
+                        name = "Current location",
+                        country = "",
+                        admin1 = null,
                         latitude = latitude,
                         longitude = longitude,
                         timezone = null,
                         isCurrentLocation = true
                     )
-                } else null
-            } catch (_: Exception) {
-                City(
-                    name = "Current location",
-                    country = "",
-                    admin1 = null,
-                    latitude = latitude,
-                    longitude = longitude,
-                    timezone = null,
-                    isCurrentLocation = true
-                )
+                }
             }
+
+            Result.success(city)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
-    override fun observeSavedCities(): Flow<List<City>> = dao.observeCities().map { list ->
-        list.map {
-            City(
-                name = it.name, country = it.country, admin1 = it.admin1,
-                latitude = it.latitude, longitude = it.longitude, timezone = it.timezone,
-                isCurrentLocation = it.isCurrentLocation
-            )
+    override fun observeSavedCities(): Flow<List<City>> =
+        dao.observeCities().map { list ->
+            list.map {
+                City(
+                    name = it.name,
+                    country = it.country,
+                    admin1 = it.admin1,
+                    latitude = it.latitude,
+                    longitude = it.longitude,
+                    timezone = it.timezone,
+                    isCurrentLocation = it.isCurrentLocation
+                )
+            }
         }
-    }
 
     override suspend fun saveCity(city: City) {
         dao.upsert(

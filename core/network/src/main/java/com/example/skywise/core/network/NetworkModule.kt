@@ -1,4 +1,4 @@
-package com.example.skywise.core.network
+﻿package com.example.skywise.core.network
 
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
@@ -33,4 +33,4 @@ inline fun <reified T> createApi(baseUrl: String, json: Json, client: OkHttpClie
         .client(client)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
-        .create(T::class.java)
+        .create(T::class.java)  

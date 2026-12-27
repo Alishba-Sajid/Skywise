@@ -1,4 +1,5 @@
-package com.example.skywise.core.database
+package com.example.skywise.core.database.dao
+import com.example.skywise.core.database.entity.WeatherCacheEntity
 
 import androidx.room.Dao
 import androidx.room.Insert

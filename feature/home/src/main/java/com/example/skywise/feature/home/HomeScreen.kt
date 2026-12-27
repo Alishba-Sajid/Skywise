@@ -17,7 +17,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
@@ -29,15 +29,12 @@ import com.example.skywise.core.common.*
 import com.example.skywise.domain.model.*
 import com.example.skywise.feature.cities.CityPicker
 import com.example.skywise.ui.components.*
-import com.example.skywise.ui.theme.CloudWhite
-import com.example.skywise.ui.theme.Gold
-import com.example.skywise.ui.theme.Navy
-import com.example.skywise.ui.theme.Purple
+import com.example.skywise.ui.theme.SkywiseTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    viewModel: MainViewModel,
+    viewModel: HomeViewModel,
     onOpenForecast: () -> Unit,
     onOpenAirQuality: () -> Unit,
     onOpenCities: () -> Unit,
@@ -56,22 +53,37 @@ fun HomeScreen(
         viewModel.onIntent(HomeIntent.LocationPermissionResult(fine || coarse))
     }
 
-    LaunchedEffect(Unit) {
-        val fine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        val coarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
-        if (state.settings.autoLocation) {
-            if (fine || coarse) {
-                viewModel.onIntent(HomeIntent.RequestLocation)
-            } else {
-                permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-            }
+    LaunchedEffect(state.isSettingsLoaded, state.settings.autoLocation) {
+        if (!state.isSettingsLoaded || !state.settings.autoLocation) {
+            return@LaunchedEffect
+        }
+
+        val fine = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        val coarse = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        if (fine || coarse) {
+            viewModel.onIntent(HomeIntent.RequestLocation)
+        } else {
+            permissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
         }
     }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Navy, Purple, Navy)))
+            .background(SkywiseTheme.extraColors.backgroundGradient)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = if (wide) 24.dp else 16.dp, vertical = 16.dp)
     ) {
@@ -79,23 +91,36 @@ fun HomeScreen(
             Column(Modifier.fillMaxWidth().widthIn(max = 1200.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(greetingForHour(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = CloudWhite)
-                        Text(state.city?.displayName ?: "Select your city", style = MaterialTheme.typography.bodyMedium, color = CloudWhite.copy(alpha = 0.85f))
+                        Text(
+                            text = greetingForHour(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)),
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        Text(
+                            text = state.city?.displayName ?: "Select your city",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f)
+                        )
                     }
                     Row {
-                        IconButton(onClick = { showCityPicker = true }) { Icon(Icons.Outlined.LocationOn, "Change city", tint = Gold) }
-                        IconButton(onClick = onOpenSettings) { Icon(Icons.Outlined.Settings, "Settings", tint = Gold) }
-                        IconButton(onClick = onOpenCities) { Icon(Icons.Outlined.FavoriteBorder, "Saved cities", tint = Gold) }
+                        IconButton(onClick = { showCityPicker = true }) { Icon(Icons.Outlined.LocationOn, "Change city", tint = MaterialTheme.colorScheme.primary) }
+                        IconButton(onClick = onOpenSettings) { Icon(Icons.Outlined.Settings, "Settings", tint = MaterialTheme.colorScheme.primary) }
+                        IconButton(onClick = onOpenCities) { Icon(Icons.Outlined.FavoriteBorder, "Saved cities", tint = MaterialTheme.colorScheme.primary) }
                     }
                 }
 
                 if (state.usingCached) {
                     Spacer(Modifier.height(8.dp))
-                    Text("Offline: showing cached weather (updated ${state.weather?.fetchedAt?.let { java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(it) } ?: "earlier"})", color = Gold, style = MaterialTheme.typography.labelSmall)
+                    Text(
+                        text = "Offline: showing cached weather (updated ${state.weather?.fetchedAt?.formatFetchedTime() ?: "earlier"})",
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.labelSmall
+                    )
                 }
                 state.statusMessage?.let { msg ->
                     Spacer(Modifier.height(8.dp))
-                    Text(msg, color = Gold, style = MaterialTheme.typography.labelSmall)
+                    Text(msg, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -103,7 +128,7 @@ fun HomeScreen(
                 when {
                     state.isLoading && state.weather == null -> {
                         Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator(color = Gold)
+                            CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                         }
                     }
                     state.weather == null -> {
@@ -151,7 +176,10 @@ fun HomeScreen(
                 Spacer(Modifier.height(12.dp))
                 CityPicker(
                     onSearch = viewModel::searchCities,
-                    onSelect = { city -> viewModel.selectCity(city); showCityPicker = false }
+                    onSelect = { city ->
+                        viewModel.onIntent(HomeIntent.SelectCity(city))
+                        showCityPicker = false
+                    }
                 )
             }
         }
@@ -162,26 +190,38 @@ fun HomeScreen(
 private fun MainWeatherCard(bundle: WeatherBundle, settings: WeatherSettings, onRefresh: () -> Unit) {
     val c = bundle.current
     val tempUnit = settings.temperatureUnit
+    val heroGradient = SkywiseTheme.extraColors.heroGradient
+    val heroOnText = SkywiseTheme.extraColors.heroOnText
+    val heroAccent = SkywiseTheme.extraColors.heroAccent
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.22f))
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(weatherDescription(c.weatherCode), style = MaterialTheme.typography.titleMedium, color = Gold)
-                IconButton(onClick = onRefresh) { Icon(Icons.Outlined.Refresh, "Refresh", tint = Gold) }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(heroGradient)
+                .padding(24.dp)
+        ) {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(weatherDescription(c.weatherCode), style = MaterialTheme.typography.titleMedium, color = heroAccent, fontWeight = FontWeight.SemiBold)
+                    IconButton(onClick = onRefresh) { Icon(Icons.Outlined.Refresh, "Refresh", tint = heroAccent) }
+                }
+                Text(weatherEmoji(c.weatherCode, c.isDay), fontSize = 92.sp)
+                Text(c.temperature.formatTemp(tempUnit), style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, color = heroOnText)
+                Text("Feels like ${c.apparentTemperature.formatTemp(tempUnit)}", color = heroOnText.copy(alpha = 0.85f))
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Text("H: ${bundle.daily.firstOrNull()?.maxTemp?.formatTemp(tempUnit) ?: "--"}", fontWeight = FontWeight.SemiBold, color = heroOnText)
+                    Text("L: ${bundle.daily.firstOrNull()?.minTemp?.formatTemp(tempUnit) ?: "--"}", fontWeight = FontWeight.SemiBold, color = heroOnText)
+                }
+                Spacer(Modifier.height(6.dp))
+                Text("Updated ${bundle.fetchedAt.formatFetchedTime()}", style = MaterialTheme.typography.labelSmall, color = heroOnText.copy(alpha = 0.7f))
             }
-            Text(weatherEmoji(c.weatherCode, c.isDay), fontSize = 92.sp)
-            Text(c.temperature.formatTemp(tempUnit), style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold, color = CloudWhite)
-            Text("Feels like ${c.apparentTemperature.formatTemp(tempUnit)}", color = CloudWhite.copy(alpha = 0.8f))
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                Text("H: ${bundle.daily.firstOrNull()?.maxTemp?.formatTemp(tempUnit) ?: "--"}", fontWeight = FontWeight.SemiBold, color = CloudWhite)
-                Text("L: ${bundle.daily.firstOrNull()?.minTemp?.formatTemp(tempUnit) ?: "--"}", fontWeight = FontWeight.SemiBold, color = CloudWhite)
-            }
-            Spacer(Modifier.height(6.dp))
-            Text("Updated ${java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(bundle.fetchedAt)}", style = MaterialTheme.typography.labelSmall, color = CloudWhite.copy(alpha = 0.6f))
         }
     }
 }
@@ -214,15 +254,16 @@ private fun HourlyPreview(bundle: WeatherBundle, settings: WeatherSettings, onOp
             Card(
                 modifier = Modifier.width(92.dp),
                 shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(h.time.hourLabel(), style = MaterialTheme.typography.labelMedium)
+                    Text(h.time.hourLabel(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(6.dp))
                     Text(weatherEmoji(h.weatherCode, h.isDay), fontSize = 26.sp)
                     Spacer(Modifier.height(6.dp))
-                    Text(h.temperature.formatTemp(settings.temperatureUnit), fontWeight = FontWeight.Bold)
-                    Text("💧 ${h.precipitationProbability ?: 0}%", style = MaterialTheme.typography.labelSmall)
+                    Text(h.temperature.formatTemp(settings.temperatureUnit), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("💧 ${h.precipitationProbability ?: 0}%", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
             }
         }

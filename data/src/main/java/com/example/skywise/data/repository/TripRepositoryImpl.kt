@@ -1,7 +1,7 @@
 package com.example.skywise.data.repository
 
-import com.example.skywise.core.database.TripDao
-import com.example.skywise.core.database.TripEntity
+import com.example.skywise.core.database.dao.TripDao
+import com.example.skywise.core.database.entity.TripEntity
 import com.example.skywise.domain.model.City
 import com.example.skywise.domain.model.Trip
 import com.example.skywise.domain.repository.TripRepository

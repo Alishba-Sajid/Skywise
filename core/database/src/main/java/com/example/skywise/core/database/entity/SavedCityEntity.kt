@@ -1,11 +1,11 @@
-package com.example.skywise.core.database
+package com.example.skywise.core.database.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "saved_cities")
 data class SavedCityEntity(
-    @PrimaryKey val key: String, // "lat,lon" rounded
+    @PrimaryKey val key: String,
     val name: String,
     val country: String,
     val admin1: String?,

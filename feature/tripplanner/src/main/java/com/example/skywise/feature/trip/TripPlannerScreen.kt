@@ -1,5 +1,6 @@
 package com.example.skywise.feature.trip
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -18,6 +20,7 @@ import com.example.skywise.core.common.*
 import com.example.skywise.domain.model.*
 import com.example.skywise.feature.cities.CityPicker
 import com.example.skywise.ui.components.*
+import com.example.skywise.ui.theme.SkywiseTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +42,7 @@ fun TripPlannerScreen(
     val wide = LocalConfiguration.current.screenWidthDp >= 700
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text("Trip Planner") },
@@ -46,7 +50,13 @@ fun TripPlannerScreen(
             )
         }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(SkywiseTheme.extraColors.backgroundGradient)
+                .padding(padding),
+            contentAlignment = Alignment.TopCenter
+        ) {
             Column(Modifier.fillMaxWidth().widthIn(max = 1040.dp).padding(16.dp)) {
                 if (trips.isEmpty()) {
                     SkyCard {
@@ -62,7 +72,7 @@ fun TripPlannerScreen(
                                     Column(Modifier.weight(1f)) {
                                         Text(trip.name, fontWeight = FontWeight.Bold)
                                         Text(trip.destination.displayName, style = MaterialTheme.typography.bodySmall)
-                                        Text("${trip.startDate} → ${trip.endDate}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text("${trip.startDate} -> ${trip.endDate}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Row {
                                         TextButton(onClick = { expandedTrip = if (expandedTrip == trip.id) null else trip.id }) { Text("Weather") }
@@ -160,16 +170,16 @@ private fun TripWeatherSection(
     bundle?.let { b ->
         val first = b.daily.firstOrNull()
         if (first != null) {
-            Text("${weatherDescription(first.weatherCode)} · ${first.minTemp.formatTemp(settings.temperatureUnit)} / ${first.maxTemp.formatTemp(settings.temperatureUnit)}", fontWeight = FontWeight.SemiBold)
+            Text("${weatherDescription(first.weatherCode)} | ${first.minTemp.formatTemp(settings.temperatureUnit)} / ${first.maxTemp.formatTemp(settings.temperatureUnit)}", fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
             val advice = buildList {
-                if ((first.precipitationProbability ?: 0) >= 40) add("🌂 Carry an umbrella — rain is expected.")
+                if ((first.precipitationProbability ?: 0) >= 40) add("🌂 Carry an umbrella - rain is expected.")
                 if (first.maxTemp >= 30) add("🥤 Stay hydrated and use sun protection.")
                 if (first.minTemp <= 10) add("🧥 Pack warm clothing for cold conditions.")
                 if ((first.windSpeed ?: 0.0) >= 25) add("💨 Strong winds expected; review outdoor plans.")
                 if (isEmpty()) add("✅ Conditions look comfortable for your trip.")
             }
-            advice.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+            advice.forEach { Text("- $it", style = MaterialTheme.typography.bodySmall) }
             Spacer(Modifier.height(6.dp))
             Text("Forecast covers the next 7 days; check again closer to departure.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

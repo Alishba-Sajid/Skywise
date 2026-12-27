@@ -1,8 +1,8 @@
 package com.example.skywise.data.repository
 
 import com.example.skywise.core.common.userMessage
-import com.example.skywise.core.database.WeatherCacheDao
-import com.example.skywise.core.database.WeatherCacheEntity
+import com.example.skywise.core.database.dao.WeatherCacheDao
+import com.example.skywise.core.database.entity.WeatherCacheEntity
 import com.example.skywise.data.mapper.toDomain
 import com.example.skywise.data.remote.OpenMeteoAirQualityApi
 import com.example.skywise.data.remote.OpenMeteoForecastApi
@@ -27,8 +27,8 @@ class WeatherRepositoryImpl(
             val forecast = forecastApi.getForecast(
                 latitude = city.latitude,
                 longitude = city.longitude,
-                temperatureUnit = settings.temperatureUnit.apiParam,
-                windSpeedUnit = settings.windSpeedUnit.apiParam
+                temperatureUnit = settings.temperatureUnit.apiValue,
+                windSpeedUnit = settings.windSpeedUnit.apiValue
             )
             val air = runCatching {
                 airApi.getAirQuality(latitude = city.latitude, longitude = city.longitude).toDomain()
